@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\DemandeAbsence;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -14,8 +15,12 @@ use Illuminate\Notifications\Notification;
  * Canaux :
  *   - database : stockée en BD pour la cloche 🔔 dans le header
  *   - mail     : email avec template Laravel par défaut
+ *
+ * Implémente ShouldQueue : l'envoi d'email se fait en arrière-plan
+ * via le worker de queue (php artisan queue:work) — la requête HTTP
+ * n'est plus bloquée par l'SMTP.
  */
-class NouvelleDemandeAbsenceNotification extends Notification
+class NouvelleDemandeAbsenceNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
