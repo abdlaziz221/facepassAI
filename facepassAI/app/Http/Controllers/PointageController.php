@@ -514,7 +514,7 @@ class PointageController extends Controller
 
         // Résoudre automatiquement le type (arrivée / départ)
         $resolver = new PointageTypeResolver;
-        $type = $resolver->resolve($profile, today());
+        $type = $resolver->nextExpectedType($profile);
 
         if ($type === null) {
             return response()->json([
