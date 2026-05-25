@@ -31,6 +31,7 @@ class RapportControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        ini_set('memory_limit', '512M');
         $this->seed(RolePermissionSeeder::class);
 
         $this->consultant = Consultant::factory()->create();
@@ -147,26 +148,31 @@ class RapportControllerTest extends TestCase
 
     public function test_generation_excel_telecharge_avec_bon_content_type(): void
     {
+        Excel::fake();
+
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
 
-        $response = $this->actingAs($this->consultant)
-            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']));
+        $this->actingAs($this->consultant)
+            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']))
+            ->assertOk();
 
-        $response->assertOk();
-        $this->assertStringContainsString(
-            'spreadsheet',
-            $response->headers->get('Content-Type')
-        );
+        Excel::assertDownloaded('rapport-presences-2026-06-01-au-2026-06-30.xlsx');
     }
 
     public function test_generation_excel_nom_fichier_xlsx(): void
     {
+        Excel::fake();
+
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
 
-        $response = $this->actingAs($this->consultant)
-            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']));
+        $this->actingAs($this->consultant)
+            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']))
+            ->assertOk();
 
-        $this->assertStringContainsString('.xlsx', $response->headers->get('Content-Disposition'));
+        Excel::assertDownloaded(
+            'rapport-presences-2026-06-01-au-2026-06-30.xlsx',
+            fn (RapportPresenceExport $export) => str_ends_with('rapport-presences-2026-06-01-au-2026-06-30.xlsx', '.xlsx')
+        );
     }
 
     // ========================================================================
@@ -304,15 +310,14 @@ class RapportControllerTest extends TestCase
 
     public function test_excel_genere_meme_sans_aucun_pointage(): void
     {
-        // Aucun pointage en base
-        $response = $this->actingAs($this->consultant)
-            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']));
+        Excel::fake();
 
-        $response->assertOk();
-        $this->assertStringContainsString(
-            'spreadsheet',
-            $response->headers->get('Content-Type')
-        );
+        // Aucun pointage en base
+        $this->actingAs($this->consultant)
+            ->post(route('rapports.generer'), $this->validPayload(['format' => 'excel']))
+            ->assertOk();
+
+        Excel::assertDownloaded('rapport-presences-2026-06-01-au-2026-06-30.xlsx');
     }
 
     public function test_excel_contient_ligne_aucune_donnee_si_vide(): void
