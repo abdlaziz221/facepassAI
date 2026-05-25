@@ -231,6 +231,13 @@
             .quick-action .title { font-weight: 600; color: white; font-size: 14px; }
             .quick-action .subtitle { font-size: 12px; color: #6b7280; margin-top: 2px; }
 
+            /* === Glass panel === */
+            .glass {
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                backdrop-filter: blur(12px);
+            }
+
             /* === CURSEUR FACE-TRACKER (suit la souris, style face detection) === */
             .cursor-tracker {
                 position: fixed;
@@ -271,6 +278,18 @@
     </head>
     <body class="bg-aurora">
 
+        {{-- Bannière hors-ligne --}}
+        <div id="offline-banner" style="display:none; position:fixed; top:0; left:0; right:0; z-index:9998;
+             background: linear-gradient(90deg,#b45309,#92400e); color:#fef3c7;
+             font-size:13px; font-weight:600; text-align:center; padding:10px 16px;
+             box-shadow: 0 2px 12px rgba(0,0,0,0.4);">
+            ⚠️ Vous êtes hors ligne. Les actions seront disponibles au retour de la connexion.
+        </div>
+
+        {{-- Conteneur de toasts --}}
+        <div id="toast-container" style="position:fixed; bottom:24px; right:24px; z-index:9999;
+             display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+
         @include('layouts.navigation')
 
         <main style="max-width: 1280px; margin: 0 auto; padding: 32px;" class="bg-grid">
@@ -306,6 +325,92 @@
                 <circle cx="28" cy="28" r="2.2" fill="#67e8f9" opacity="0.95"/>
             </svg>
         </div>
+
+        <script>
+        /* ── Hors ligne / en ligne ─────────────────────────────────────── */
+        (function () {
+            const banner = document.getElementById('offline-banner');
+            function sync() {
+                const offline = !navigator.onLine;
+                banner.style.display = offline ? 'block' : 'none';
+                document.body.style.paddingTop = offline ? '40px' : '';
+            }
+            window.addEventListener('online',  sync);
+            window.addEventListener('offline', sync);
+            sync();
+        })();
+
+        /* ── Système de toasts ──────────────────────────────────────────── */
+        window.showToast = function (message, type) {
+            type = type || 'success';
+            const colors = {
+                success: { bg: 'rgba(16,185,129,0.15)', border: 'rgba(16,185,129,0.4)', text: '#6ee7b7', icon: '✓' },
+                error:   { bg: 'rgba(239,68,68,0.15)',  border: 'rgba(239,68,68,0.4)',  text: '#fca5a5', icon: '✕' },
+                info:    { bg: 'rgba(99,102,241,0.15)', border: 'rgba(99,102,241,0.4)', text: '#a5b4fc', icon: 'ℹ' },
+                warning: { bg: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.4)', text: '#fde68a', icon: '⚠' },
+            };
+            const c = colors[type] || colors.success;
+            const el = document.createElement('div');
+            el.style.cssText = `
+                pointer-events: auto;
+                background: ${c.bg}; border: 1px solid ${c.border}; color: ${c.text};
+                padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+                display: flex; align-items: flex-start; gap: 10px; max-width: 360px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+                backdrop-filter: blur(12px);
+                animation: toastIn .25s ease-out;
+                cursor: pointer;
+            `;
+            el.innerHTML = `<span style="flex-shrink:0;font-size:16px">${c.icon}</span><span>${message}</span>`;
+            el.addEventListener('click', () => el.remove());
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => {
+                el.style.animation = 'toastOut .3s ease-in forwards';
+                setTimeout(() => el.remove(), 300);
+            }, 5000);
+        };
+
+        /* Affiche les messages flash Laravel comme toasts */
+        @if (session('success'))
+            document.addEventListener('DOMContentLoaded', () => showToast(@json(session('success')), 'success'));
+        @endif
+        @if (session('error'))
+            document.addEventListener('DOMContentLoaded', () => showToast(@json(session('error')), 'error'));
+        @endif
+        @if ($errors->any())
+            document.addEventListener('DOMContentLoaded', () =>
+                showToast(@json($errors->first()), 'error')
+            );
+        @endif
+        </script>
+        <style>
+        @keyframes toastIn  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes toastOut { to   { opacity:0; transform:translateY(8px); } }
+        </style>
+
+        <script>
+        /* ── Protection double-submit globale ───────────────────────────── */
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form').forEach(function (form) {
+                // Ignorer les formulaires qui ont leur propre gestion (absence-form)
+                if (form.id === 'absence-form') return;
+                form.addEventListener('submit', function () {
+                    const btn = form.querySelector('button[type=submit]');
+                    if (!btn || btn.dataset.protecting) return;
+                    btn.dataset.protecting = '1';
+                    const orig = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="display:inline;animation:spin .75s linear infinite;vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0115-4.5M20 15a9 9 0 01-15 4.5"/></svg>Envoi…';
+                    // Ré-activer après 8 s (cas d'erreur de validation)
+                    setTimeout(function () {
+                        btn.disabled = false;
+                        btn.innerHTML = orig;
+                        delete btn.dataset.protecting;
+                    }, 8000);
+                });
+            });
+        });
+        </script>
 
         <script>
         (function () {

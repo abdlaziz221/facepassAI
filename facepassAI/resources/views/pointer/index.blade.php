@@ -272,7 +272,14 @@
                     successTitle.textContent = `Bonjour ${nom}`;
                     successDetail.textContent = `${labels[type] || type} · confiance ${conf}%`;
                     overlaySucc.classList.remove('hidden');
-                    setTimeout(() => hideAllOverlays(), 3500);
+
+                    // Fermeture automatique après 3,5 s
+                    setTimeout(() => {
+                        // Si ouvert en nouvel onglet depuis l'app (target=_blank) → fermer
+                        try { window.close(); } catch (_) {}
+                        // Fallback : recharger pour le prochain utilisateur (kiosque partagé)
+                        setTimeout(() => location.reload(), 400);
+                    }, 3500);
                 } else {
                     errorTitle.textContent = (res.status === 429 ? 'Trop de tentatives' : 'Pointage refusé');
                     errorDetail.textContent = data.message || 'Erreur inconnue.';
@@ -281,8 +288,11 @@
                 }
             } catch (err) {
                 hideAllOverlays();
-                errorTitle.textContent = 'Erreur réseau';
-                errorDetail.textContent = err.message;
+                const isOffline = !navigator.onLine;
+                errorTitle.textContent = isOffline ? 'Hors ligne' : 'Erreur réseau';
+                errorDetail.textContent = isOffline
+                    ? 'Aucune connexion Internet. Vérifiez le réseau puis réessayez.'
+                    : err.message;
                 overlayErr.classList.remove('hidden');
                 setTimeout(() => hideAllOverlays(), 4000);
             } finally {

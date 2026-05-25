@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /**
  * Gestion des notifications utilisateur (Sprint 4 carte 9, US-050).
@@ -14,9 +15,13 @@ class NotificationController extends Controller
     /**
      * Marque toutes les notifications de l'utilisateur connecté comme lues.
      */
-    public function markAllAsRead(Request $request): RedirectResponse
+    public function markAllAsRead(Request $request): JsonResponse|RedirectResponse
     {
         $request->user()->unreadNotifications->markAsRead();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return back()->with('success', 'Notifications marquées comme lues.');
     }
@@ -24,12 +29,16 @@ class NotificationController extends Controller
     /**
      * Marque une notification spécifique comme lue.
      */
-    public function markAsRead(Request $request, string $id): RedirectResponse
+    public function markAsRead(Request $request, string $id): JsonResponse|RedirectResponse
     {
         $notification = $request->user()->notifications()->where('id', $id)->first();
 
         if ($notification) {
             $notification->markAsRead();
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
         }
 
         return back();
