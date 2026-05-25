@@ -9,6 +9,7 @@ use App\Models\Employe;
 use App\Models\EmployeProfile;
 use App\Models\Gestionnaire;
 use App\Models\Pointage;
+use App\Services\RetardService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Maatwebsite\Excel\Facades\Excel;
@@ -23,9 +24,13 @@ class RapportControllerTest extends TestCase
     use RefreshDatabase;
 
     protected Consultant $consultant;
+
     protected Gestionnaire $gestionnaire;
+
     protected Employe $employe;
+
     protected EmployeProfile $emp1;
+
     protected EmployeProfile $emp2;
 
     protected function setUp(): void
@@ -51,6 +56,7 @@ class RapportControllerTest extends TestCase
     {
         $p = Pointage::factory()->for($emp, 'employe')->create(['type' => $type]);
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -58,9 +64,9 @@ class RapportControllerTest extends TestCase
     {
         return array_merge([
             'date_debut' => '2026-06-01',
-            'date_fin'   => '2026-06-30',
-            'type'       => 'presences',
-            'format'     => 'pdf',
+            'date_fin' => '2026-06-30',
+            'type' => 'presences',
+            'format' => 'pdf',
         ], $overrides);
     }
 
@@ -132,8 +138,8 @@ class RapportControllerTest extends TestCase
         $response = $this->actingAs($this->consultant)
             ->post(route('rapports.generer'), $this->validPayload([
                 'date_debut' => '2026-06-01',
-                'date_fin'   => '2026-06-30',
-                'format'     => 'pdf',
+                'date_fin' => '2026-06-30',
+                'format' => 'pdf',
             ]));
 
         $disposition = $response->headers->get('Content-Disposition');
@@ -191,7 +197,7 @@ class RapportControllerTest extends TestCase
         $this->actingAs($this->consultant)
             ->post(route('rapports.generer'), $this->validPayload([
                 'date_debut' => '2026-06-30',
-                'date_fin'   => '2026-06-01',
+                'date_fin' => '2026-06-01',
             ]))
             ->assertSessionHasErrors('date_fin');
     }
@@ -235,8 +241,8 @@ class RapportControllerTest extends TestCase
         $this->actingAs($this->consultant)
             ->post(route('rapports.generer'), $this->validPayload([
                 'date_debut' => '2026-06-01',
-                'date_fin'   => '2026-06-30',
-                'format'     => 'excel',
+                'date_fin' => '2026-06-30',
+                'format' => 'excel',
             ]))
             ->assertOk();
 
@@ -259,7 +265,7 @@ class RapportControllerTest extends TestCase
         $this->actingAs($this->consultant)
             ->post(route('rapports.generer'), $this->validPayload([
                 'employe_id' => $this->emp1->id,
-                'format'     => 'excel',
+                'format' => 'excel',
             ]))
             ->assertOk();
 
@@ -292,15 +298,15 @@ class RapportControllerTest extends TestCase
     public function test_vue_pdf_affiche_aucune_donnee_disponible_si_vide(): void
     {
         // On teste la vue Blade directement (avant rendu dompdf binaire)
-        $retardService = \App\Services\RetardService::fromCurrent();
+        $retardService = RetardService::fromCurrent();
 
         $rendered = view('pdf.rapport-presences', [
-            'pointages'     => collect(),
+            'pointages' => collect(),
             'retardService' => $retardService,
-            'data'          => ['date_debut' => '2026-06-01', 'date_fin' => '2026-06-30'],
-            'employe'       => null,
-            'countRetards'  => 0,
-            'countDeparts'  => 0,
+            'data' => ['date_debut' => '2026-06-01', 'date_fin' => '2026-06-30'],
+            'employe' => null,
+            'countRetards' => 0,
+            'countDeparts' => 0,
         ])->render();
 
         $this->assertStringContainsString('Aucune donnée disponible', $rendered);
@@ -336,6 +342,7 @@ class RapportControllerTest extends TestCase
                     return false;
                 }
                 $mapped = $export->map(null);
+
                 return str_contains($mapped[0], 'Aucune donnée disponible');
             }
         );
@@ -343,7 +350,7 @@ class RapportControllerTest extends TestCase
 
     public function test_export_class_map_retourne_message_vide_pour_sentinel(): void
     {
-        $retardService = \App\Services\RetardService::fromCurrent();
+        $retardService = RetardService::fromCurrent();
         $export = new RapportPresenceExport(collect(), $retardService, []);
 
         $row = $export->map(null);
