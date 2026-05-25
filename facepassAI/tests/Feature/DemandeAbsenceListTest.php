@@ -7,7 +7,6 @@ use App\Models\DemandeAbsence;
 use App\Models\Employe;
 use App\Models\EmployeProfile;
 use App\Models\Gestionnaire;
-use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,7 +20,9 @@ class DemandeAbsenceListTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -41,9 +42,9 @@ class DemandeAbsenceListTest extends TestCase
     {
         return DemandeAbsence::factory()->for($this->profile, 'employe')->create(array_merge([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'motif'      => 'Congés annuels',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'motif' => 'Congés annuels',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ], $attrs));
     }
 
@@ -96,8 +97,8 @@ class DemandeAbsenceListTest extends TestCase
         $autreProfile = EmployeProfile::factory()->create();
         DemandeAbsence::factory()->for($autreProfile, 'employe')->create([
             'date_debut' => '2026-07-01',
-            'date_fin'   => '2026-07-05',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-07-05',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         $response = $this->actingAs($this->gestionnaire)

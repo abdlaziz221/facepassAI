@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 
 /**
  * Gestion des notifications utilisateur (Sprint 4 carte 9, US-050).
@@ -54,9 +53,9 @@ class NotificationController extends Controller
 
         return response()->json([
             'unread_count' => $user->unreadNotifications()->count(),
-            'latest'       => $user->notifications()->limit(5)->get()->map(fn ($n) => [
-                'id'      => $n->id,
-                'data'    => $n->data,
+            'latest' => $user->notifications()->limit(5)->get()->map(fn ($n) => [
+                'id' => $n->id,
+                'data' => $n->data,
                 'read_at' => $n->read_at,
                 'created' => $n->created_at->diffForHumans(),
             ]),

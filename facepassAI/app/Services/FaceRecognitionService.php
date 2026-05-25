@@ -22,7 +22,9 @@ use Illuminate\Support\Facades\Log;
 class FaceRecognitionService
 {
     protected string $baseUrl;
+
     protected int $timeout;
+
     protected int $retries;
 
     public function __construct()
@@ -35,7 +37,7 @@ class FaceRecognitionService
     /**
      * Envoie une photo au microservice et retourne l'embedding 128D.
      *
-     * @return array<int, float>|null  Embedding (128 floats) ou null si échec
+     * @return array<int, float>|null Embedding (128 floats) ou null si échec
      */
     public function encode(UploadedFile $photo): ?array
     {
@@ -47,7 +49,7 @@ class FaceRecognitionService
                     file_get_contents($photo->path()),
                     $photo->getClientOriginalName()
                 )
-                ->post($this->baseUrl . '/encode');
+                ->post($this->baseUrl.'/encode');
 
             if ($response->successful()) {
                 return $response->json('embedding');
@@ -55,13 +57,15 @@ class FaceRecognitionService
 
             Log::warning('face-service /encode a échoué', [
                 'status' => $response->status(),
-                'body'   => $response->body(),
+                'body' => $response->body(),
             ]);
+
             return null;
         } catch (\Throwable $e) {
             Log::error('face-service /encode exception', [
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -69,9 +73,9 @@ class FaceRecognitionService
     /**
      * Compare deux embeddings 128D et retourne le résultat du match.
      *
-     * @param array<int, float> $embedding1
-     * @param array<int, float> $embedding2
-     * @param float|null        $threshold  Seuil custom (sinon défaut microservice)
+     * @param  array<int, float>  $embedding1
+     * @param  array<int, float>  $embedding2
+     * @param  float|null  $threshold  Seuil custom (sinon défaut microservice)
      * @return array{match: bool, distance: float, threshold: float, confidence: float}|null
      */
     public function match(array $embedding1, array $embedding2, ?float $threshold = null): ?array
@@ -88,7 +92,7 @@ class FaceRecognitionService
             $response = Http::timeout($this->timeout)
                 ->retry($this->retries, 200, throw: false)
                 ->asJson()
-                ->post($this->baseUrl . '/match', $payload);
+                ->post($this->baseUrl.'/match', $payload);
 
             if ($response->successful()) {
                 return $response->json();
@@ -96,13 +100,15 @@ class FaceRecognitionService
 
             Log::warning('face-service /match a échoué', [
                 'status' => $response->status(),
-                'body'   => $response->body(),
+                'body' => $response->body(),
             ]);
+
             return null;
         } catch (\Throwable $e) {
             Log::error('face-service /match exception', [
                 'error' => $e->getMessage(),
             ]);
+
             return null;
         }
     }
@@ -114,7 +120,7 @@ class FaceRecognitionService
     {
         try {
             return Http::timeout(2)
-                ->get($this->baseUrl . '/health')
+                ->get($this->baseUrl.'/health')
                 ->successful();
         } catch (\Throwable $e) {
             return false;

@@ -39,9 +39,9 @@ class PointageControllerTest extends TestCase
         $this->mock(FaceRecognitionService::class, function (MockInterface $mock) use ($embedding, $distance) {
             $mock->shouldReceive('encode')->andReturn($embedding);
             $mock->shouldReceive('match')->andReturn([
-                'match'      => true,
-                'distance'   => $distance,
-                'threshold'  => 0.6,
+                'match' => true,
+                'distance' => $distance,
+                'threshold' => 0.6,
                 'confidence' => 1.0 - $distance,
             ]);
         });
@@ -82,7 +82,7 @@ class PointageControllerTest extends TestCase
     {
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(422)->assertJsonValidationErrors('photo');
     }
 
@@ -97,7 +97,7 @@ class PointageControllerTest extends TestCase
     {
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'absurde',
+            'type' => 'absurde',
         ])->assertStatus(422)->assertJsonValidationErrors('type');
     }
 
@@ -113,7 +113,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('vide.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(422)->assertJsonPath('success', false);
     }
 
@@ -130,7 +130,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('inconnu.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(404)->assertJsonPath('success', false);
 
         $this->assertEquals(0, Pointage::count());
@@ -143,7 +143,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(201)
             ->assertJsonPath('success', true)
             ->assertJsonPath('employe.id', $profile->id)
@@ -151,8 +151,8 @@ class PointageControllerTest extends TestCase
 
         $this->assertDatabaseHas('pointages', [
             'employe_id' => $profile->id,
-            'type'       => 'arrivee',
-            'manuel'     => false,
+            'type' => 'arrivee',
+            'manuel' => false,
         ]);
     }
 
@@ -166,6 +166,7 @@ class PointageControllerTest extends TestCase
             $mock->shouldReceive('encode')->once()->andReturn(array_fill(0, 128, 0.1));
             $mock->shouldReceive('match')->andReturnUsing(function ($e1, $e2) {
                 $first = $e2[0];
+
                 return [
                     'match' => true,
                     'distance' => abs($first - 0.1),
@@ -177,7 +178,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'depart',
+            'type' => 'depart',
         ])->assertStatus(201)->assertJsonPath('employe.id', $proche->id);
     }
 
@@ -192,7 +193,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(404);
     }
 
@@ -203,7 +204,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $pointage = Pointage::first();
@@ -228,7 +229,7 @@ class PointageControllerTest extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(422)->assertJsonPath('success', false);
@@ -247,7 +248,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'depart',
+            'type' => 'depart',
         ])->assertStatus(201);
 
         $this->assertEquals(4, Pointage::count());
@@ -258,7 +259,7 @@ class PointageControllerTest extends TestCase
         $profile = EmployeProfile::factory()->create(['encodage_facial' => array_fill(0, 128, 0.1)]);
         foreach (['arrivee', 'debut_pause', 'fin_pause', 'depart'] as $type) {
             Pointage::factory()->for($profile, 'employe')->create([
-                'type'       => $type,
+                'type' => $type,
                 'created_at' => now()->subDay(),
             ]);
         }
@@ -267,7 +268,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(201);
 
         $this->assertEquals(5, Pointage::count());
@@ -285,7 +286,7 @@ class PointageControllerTest extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('floue.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(422)
@@ -303,7 +304,7 @@ class PointageControllerTest extends TestCase
         // 1ère tentative
         $r1 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('a.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $this->assertEquals(1, $r1->json('attempts'));
         $this->assertEquals(2, $r1->json('remaining'));
@@ -311,7 +312,7 @@ class PointageControllerTest extends TestCase
         // 2ème tentative
         $r2 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('b.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $this->assertEquals(2, $r2->json('attempts'));
         $this->assertEquals(1, $r2->json('remaining'));
@@ -327,14 +328,14 @@ class PointageControllerTest extends TestCase
         for ($i = 0; $i < 3; $i++) {
             $this->postJson('/pointages', [
                 'photo' => UploadedFile::fake()->image("echec{$i}.jpg"),
-                'type'  => 'arrivee',
+                'type' => 'arrivee',
             ])->assertStatus(422);
         }
 
         // 4ème tentative bloquée
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('apres-blocage.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(429)
@@ -364,7 +365,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('reussi.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(201);
 
         // Maintenant si on re-échoue, le compteur repart à 1 (pas 3)
@@ -375,7 +376,7 @@ class PointageControllerTest extends TestCase
 
         $r = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('apres.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $this->assertEquals(1, $r->json('attempts'));
     }
@@ -396,7 +397,7 @@ class PointageControllerTest extends TestCase
         for ($i = 0; $i < 3; $i++) {
             $r = $this->postJson('/pointages', [
                 'photo' => UploadedFile::fake()->image("t{$i}.jpg"),
-                'type'  => 'arrivee',
+                'type' => 'arrivee',
             ]);
             $r->assertStatus(422);
             // Pas de champ "attempts" car ce n'est pas un échec de reco
@@ -411,7 +412,7 @@ class PointageControllerTest extends TestCase
 
         $r = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('reel.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $this->assertEquals(1, $r->json('attempts'));
     }
@@ -426,7 +427,7 @@ class PointageControllerTest extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('floue.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         Log::shouldHaveReceived('warning')->once();

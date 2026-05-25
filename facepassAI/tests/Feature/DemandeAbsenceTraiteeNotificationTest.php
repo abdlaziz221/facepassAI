@@ -23,7 +23,9 @@ class DemandeAbsenceTraiteeNotificationTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -43,9 +45,9 @@ class DemandeAbsenceTraiteeNotificationTest extends TestCase
     {
         return DemandeAbsence::factory()->for($this->profile, 'employe')->create(array_merge([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'motif'      => 'Congés annuels',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'motif' => 'Congés annuels',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ], $attrs));
     }
 
@@ -137,7 +139,7 @@ class DemandeAbsenceTraiteeNotificationTest extends TestCase
         Notification::assertSentTo(
             $this->employe,
             DemandeAbsenceTraiteeNotification::class,
-            function ($notification) use ($demande) {
+            function ($notification) {
                 return $notification->demande->statut === DemandeAbsence::STATUT_REFUSEE;
             }
         );
@@ -186,9 +188,9 @@ class DemandeAbsenceTraiteeNotificationTest extends TestCase
     public function test_mail_contient_les_dates_de_la_periode(): void
     {
         $demande = $this->makeDemande([
-            'statut'     => DemandeAbsence::STATUT_VALIDEE,
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
             'date_debut' => '2026-07-10',
-            'date_fin'   => '2026-07-20',
+            'date_fin' => '2026-07-20',
         ]);
 
         $mail = (new DemandeAbsenceTraiteeNotification($demande))->toMail($this->employe);

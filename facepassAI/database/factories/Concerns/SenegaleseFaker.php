@@ -48,8 +48,8 @@ trait SenegaleseFaker
     protected function senegaleseName(): string
     {
         return fake()->randomElement(self::$senegalFirstNames)
-            . ' '
-            . fake()->randomElement(self::$senegalLastNames);
+            .' '
+            .fake()->randomElement(self::$senegalLastNames);
     }
 
     /**
@@ -70,6 +70,6 @@ trait SenegaleseFaker
         );
 
         // Suffixe random pour garantir l'unicité
-        return $cleaned . '.' . fake()->unique()->numberBetween(100, 9999) . '@facepass.test';
+        return $cleaned.'.'.fake()->unique()->numberBetween(100, 9999).'@facepass.test';
     }
 }

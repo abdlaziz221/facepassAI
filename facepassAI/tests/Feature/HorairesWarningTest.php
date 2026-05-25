@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\Administrateur;
+use App\Models\Consultant;
 use App\Models\Gestionnaire;
 use App\Models\JoursTravail;
 use Database\Seeders\RolePermissionSeeder;
@@ -21,6 +22,7 @@ class HorairesWarningTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected Administrateur $admin;
 
     protected function setUp(): void
@@ -105,7 +107,7 @@ class HorairesWarningTest extends TestCase
     public function test_banniere_visible_mais_sans_bouton_pour_consultant(): void
     {
         // Le consultant n'a pas la permission horaires.configure
-        $consultant = \App\Models\Consultant::factory()->create();
+        $consultant = Consultant::factory()->create();
         $consultant->assignRole(Role::Consultant->value);
 
         $response = $this->actingAs($consultant)

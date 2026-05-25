@@ -29,25 +29,25 @@ class MonSalaireController extends Controller
         $user = $request->user();
         $profile = EmployeProfile::where('user_id', $user->id)->first();
 
-        if (!$profile) {
+        if (! $profile) {
             return view('mon-salaire.index', [
-                'profile'       => null,
-                'salaire'       => null,
-                'pointages'     => collect(),
-                'moisInput'     => now()->format('Y-m'),
-                'year'          => (int) now()->format('Y'),
-                'month'         => (int) now()->format('m'),
+                'profile' => null,
+                'salaire' => null,
+                'pointages' => collect(),
+                'moisInput' => now()->format('Y-m'),
+                'year' => (int) now()->format('Y'),
+                'month' => (int) now()->format('m'),
                 'retardService' => null,
-                'manquantes'    => [],
+                'manquantes' => [],
             ]);
         }
 
         [$year, $month, $moisInput] = $this->resolveMois($request);
 
-        $payroll       = PayrollService::fromCurrent();
-        $salaire       = $payroll->calculerSalaireMensuel($profile, $year, $month);
+        $payroll = PayrollService::fromCurrent();
+        $salaire = $payroll->calculerSalaireMensuel($profile, $year, $month);
         $retardService = RetardService::fromCurrent();
-        $manquantes    = PayrollService::donneesManquantes($profile);
+        $manquantes = PayrollService::donneesManquantes($profile);
 
         $pointages = Pointage::where('employe_id', $profile->id)
             ->whereYear('created_at', $year)
@@ -73,27 +73,27 @@ class MonSalaireController extends Controller
         $user = $request->user();
         $profile = EmployeProfile::where('user_id', $user->id)->first();
 
-        if (!$profile) {
+        if (! $profile) {
             abort(404, 'Profil métier introuvable.');
         }
 
         [$year, $month] = $this->resolveMois($request);
 
-        $payroll    = PayrollService::fromCurrent();
-        $salaire    = $payroll->calculerSalaireMensuel($profile, $year, $month);
+        $payroll = PayrollService::fromCurrent();
+        $salaire = $payroll->calculerSalaireMensuel($profile, $year, $month);
         $manquantes = PayrollService::donneesManquantes($profile);
 
         $pdf = Pdf::loadView('pdf.salaire', [
-            'profile'    => $profile,
-            'salaire'    => $salaire,
+            'profile' => $profile,
+            'salaire' => $salaire,
             'manquantes' => $manquantes,
-            'year'       => $year,
-            'month'      => $month,
+            'year' => $year,
+            'month' => $month,
         ])->setPaper('a4', 'portrait');
 
         $filename = sprintf(
             'salaire-%s-%04d-%02d.pdf',
-            Str::slug($profile->user->name ?? ('employe-' . $profile->id)),
+            Str::slug($profile->user->name ?? ('employe-'.$profile->id)),
             $year,
             $month
         );
@@ -105,10 +105,11 @@ class MonSalaireController extends Controller
     private function resolveMois(Request $request): array
     {
         $moisInput = (string) $request->input('mois', now()->format('Y-m'));
-        if (!preg_match('/^\d{4}-\d{2}$/', $moisInput)) {
+        if (! preg_match('/^\d{4}-\d{2}$/', $moisInput)) {
             $moisInput = now()->format('Y-m');
         }
         [$y, $m] = explode('-', $moisInput);
+
         return [(int) $y, (int) $m, $moisInput];
     }
 }

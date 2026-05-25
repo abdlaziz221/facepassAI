@@ -7,6 +7,7 @@ use App\Models\Pointage;
 use App\Services\PointageTypeResolver;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -19,14 +20,15 @@ class PointageTypeResolverTest extends TestCase
     use RefreshDatabase;
 
     protected PointageTypeResolver $resolver;
+
     protected EmployeProfile $employe;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
-        $this->resolver = new PointageTypeResolver();
-        $this->employe  = EmployeProfile::factory()->create();
+        $this->resolver = new PointageTypeResolver;
+        $this->employe = EmployeProfile::factory()->create();
     }
 
     // ============================================================
@@ -96,10 +98,10 @@ class PointageTypeResolverTest extends TestCase
         $arr = Pointage::factory()->for($this->employe, 'employe')->arrivee()->create();
         $dep = Pointage::factory()->for($this->employe, 'employe')->depart()->create();
 
-        \Illuminate\Support\Facades\DB::table('pointages')
+        DB::table('pointages')
             ->where('id', $arr->id)
             ->update(['created_at' => now()->subDay()]);
-        \Illuminate\Support\Facades\DB::table('pointages')
+        DB::table('pointages')
             ->where('id', $dep->id)
             ->update(['created_at' => now()->subDay()->addHours(8)]);
 

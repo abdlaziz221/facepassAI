@@ -20,9 +20,13 @@ class PointageHistoriqueTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected Consultant $consultant;
+
     protected Employe $employe;
+
     protected EmployeProfile $emp1;
+
     protected EmployeProfile $emp2;
 
     protected function setUp(): void
@@ -46,10 +50,11 @@ class PointageHistoriqueTest extends TestCase
     protected function makePointage(EmployeProfile $emp, string $type, string $datetime, bool $manuel = false): Pointage
     {
         $p = Pointage::factory()->for($emp, 'employe')->create([
-            'type'   => $type,
+            'type' => $type,
             'manuel' => $manuel,
         ]);
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -93,7 +98,7 @@ class PointageHistoriqueTest extends TestCase
     public function test_liste_tous_les_pointages_par_defaut(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
         $this->makePointage($this->emp2, 'arrivee', '2026-06-10 08:30:00');
 
         $response = $this->actingAs($this->gestionnaire)
@@ -105,7 +110,7 @@ class PointageHistoriqueTest extends TestCase
     public function test_filtre_par_employe(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
         $this->makePointage($this->emp2, 'arrivee', '2026-06-10 08:30:00');
 
         $response = $this->actingAs($this->gestionnaire)
@@ -124,7 +129,7 @@ class PointageHistoriqueTest extends TestCase
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique', [
                 'date_from' => '2026-06-10',
-                'date_to'   => '2026-06-11',
+                'date_to' => '2026-06-11',
             ]));
 
         $this->assertEquals(2, $response->viewData('pointages')->total());
@@ -134,7 +139,7 @@ class PointageHistoriqueTest extends TestCase
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique', ['type' => 'arrivee']));
@@ -145,16 +150,16 @@ class PointageHistoriqueTest extends TestCase
     public function test_filtres_combines(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00'); // ✓
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00'); // ✗ type
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00'); // ✗ type
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00'); // ✗ date
         $this->makePointage($this->emp2, 'arrivee', '2026-06-10 08:30:00'); // ✗ emp
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique', [
                 'employe_id' => $this->emp1->id,
-                'date_from'  => '2026-06-10',
-                'date_to'    => '2026-06-10',
-                'type'       => 'arrivee',
+                'date_from' => '2026-06-10',
+                'date_to' => '2026-06-10',
+                'type' => 'arrivee',
             ]));
 
         $this->assertEquals(1, $response->viewData('pointages')->total());
@@ -166,7 +171,7 @@ class PointageHistoriqueTest extends TestCase
 
     public function test_tri_par_date_decroissante_par_defaut(): void
     {
-        $vieux  = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
+        $vieux = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
         $recent = $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
@@ -178,7 +183,7 @@ class PointageHistoriqueTest extends TestCase
 
     public function test_tri_par_date_croissante_via_dir_asc(): void
     {
-        $vieux  = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
+        $vieux = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
         $recent = $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
@@ -196,7 +201,7 @@ class PointageHistoriqueTest extends TestCase
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique'));
@@ -231,7 +236,7 @@ class PointageHistoriqueTest extends TestCase
     {
         for ($i = 0; $i < 25; $i++) {
             $this->makePointage($this->emp1, 'arrivee',
-                '2026-06-' . str_pad($i + 1, 2, '0', STR_PAD_LEFT) . ' 08:00:00');
+                '2026-06-'.str_pad($i + 1, 2, '0', STR_PAD_LEFT).' 08:00:00');
         }
 
         $response = $this->actingAs($this->gestionnaire)

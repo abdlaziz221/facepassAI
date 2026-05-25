@@ -50,11 +50,11 @@ class HoraireWarningTest extends TestCase
     protected function validPayload(array $overrides = []): array
     {
         return array_merge([
-            'jours_ouvrables'   => ['lundi', 'mardi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi', 'mardi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '17:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '17:00',
         ], $overrides);
     }
 
@@ -161,7 +161,7 @@ class HoraireWarningTest extends TestCase
 
         $this->put('/admin/horaires', $this->validPayload([
             'heure_arrivee' => '07:30',
-            'confirm'       => '1',
+            'confirm' => '1',
         ]));
 
         Log::shouldHaveReceived('info')

@@ -20,8 +20,7 @@ class UserService
 {
     public function __construct(
         protected UserRepositoryInterface $users,
-    ) {
-    }
+    ) {}
 
     /**
      * Crée un utilisateur en hashant le mot de passe au passage.

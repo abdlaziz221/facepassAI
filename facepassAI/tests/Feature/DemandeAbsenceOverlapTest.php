@@ -22,6 +22,7 @@ class DemandeAbsenceOverlapTest extends TestCase
     use RefreshDatabase;
 
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -38,8 +39,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         return [
             'date_debut' => $debut,
-            'date_fin'   => $fin,
-            'motif'      => $motif,
+            'date_fin' => $fin,
+            'motif' => $motif,
         ];
     }
 
@@ -51,8 +52,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         $this->assertTrue(
@@ -64,8 +65,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Nouvelle demande qui chevauche par le début
@@ -78,8 +79,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         $this->assertTrue(
@@ -92,8 +93,8 @@ class DemandeAbsenceOverlapTest extends TestCase
         // Demande existante de 1 jour
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-12',
-            'date_fin'   => '2026-06-12',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-12',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Nouvelle demande englobante
@@ -106,8 +107,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Nouvelle demande complètement après
@@ -125,8 +126,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_REFUSEE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_REFUSEE,
         ]);
 
         $this->assertFalse(
@@ -138,8 +139,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_VALIDEE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
         ]);
 
         $this->assertTrue(
@@ -152,8 +153,8 @@ class DemandeAbsenceOverlapTest extends TestCase
         $autreProfile = EmployeProfile::factory()->create();
         DemandeAbsence::factory()->for($autreProfile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         $this->assertFalse(
@@ -165,8 +166,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         $demande = DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Sans exclusion → chevauche (avec elle-même)
@@ -188,8 +189,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => now()->addDays(10)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(15)->format('Y-m-d'),
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => now()->addDays(15)->format('Y-m-d'),
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         $response = $this->actingAs($this->employe)
@@ -211,8 +212,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => now()->addDays(10)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(15)->format('Y-m-d'),
-            'statut'     => DemandeAbsence::STATUT_VALIDEE,
+            'date_fin' => now()->addDays(15)->format('Y-m-d'),
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
         ]);
 
         $response = $this->actingAs($this->employe)
@@ -231,8 +232,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => now()->addDays(10)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(15)->format('Y-m-d'),
-            'statut'     => DemandeAbsence::STATUT_REFUSEE,
+            'date_fin' => now()->addDays(15)->format('Y-m-d'),
+            'statut' => DemandeAbsence::STATUT_REFUSEE,
         ]);
 
         $this->actingAs($this->employe)
@@ -249,8 +250,8 @@ class DemandeAbsenceOverlapTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->profile, 'employe')->create([
             'date_debut' => now()->addDays(10)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(15)->format('Y-m-d'),
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => now()->addDays(15)->format('Y-m-d'),
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Nouvelle demande qui commence le LENDEMAIN de la fin précédente

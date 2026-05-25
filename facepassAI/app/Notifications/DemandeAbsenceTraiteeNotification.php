@@ -17,9 +17,7 @@ class DemandeAbsenceTraiteeNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public DemandeAbsence $demande)
-    {
-    }
+    public function __construct(public DemandeAbsence $demande) {}
 
     public function via(object $notifiable): array
     {
@@ -28,9 +26,9 @@ class DemandeAbsenceTraiteeNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $estValidee   = $this->demande->statut === DemandeAbsence::STATUT_VALIDEE;
-        $debut        = $this->demande->date_debut->format('d/m/Y');
-        $fin          = $this->demande->date_fin->format('d/m/Y');
+        $estValidee = $this->demande->statut === DemandeAbsence::STATUT_VALIDEE;
+        $debut = $this->demande->date_debut->format('d/m/Y');
+        $fin = $this->demande->date_fin->format('d/m/Y');
         $gestionnaire = $this->demande->gestionnaire?->name ?? 'votre gestionnaire';
 
         $mail = (new MailMessage)
@@ -46,7 +44,7 @@ class DemandeAbsenceTraiteeNotification extends Notification
         }
 
         if ($this->demande->commentaire_gestionnaire) {
-            $mail->line('Commentaire : ' . $this->demande->commentaire_gestionnaire);
+            $mail->line('Commentaire : '.$this->demande->commentaire_gestionnaire);
         }
 
         $mail->action('Voir mes demandes', route('dashboard'));
@@ -65,18 +63,18 @@ class DemandeAbsenceTraiteeNotification extends Notification
         $estValidee = $this->demande->statut === DemandeAbsence::STATUT_VALIDEE;
 
         return [
-            'type'              => 'demande_traitee',
-            'statut'            => $this->demande->statut,
-            'demande_id'        => $this->demande->id,
-            'date_debut'        => $this->demande->date_debut->toDateString(),
-            'date_fin'          => $this->demande->date_fin->toDateString(),
-            'gestionnaire_id'   => $this->demande->gestionnaire_id,
+            'type' => 'demande_traitee',
+            'statut' => $this->demande->statut,
+            'demande_id' => $this->demande->id,
+            'date_debut' => $this->demande->date_debut->toDateString(),
+            'date_fin' => $this->demande->date_fin->toDateString(),
+            'gestionnaire_id' => $this->demande->gestionnaire_id,
             'gestionnaire_name' => $this->demande->gestionnaire?->name,
-            'commentaire'       => $this->demande->commentaire_gestionnaire,
-            'titre'             => $estValidee
+            'commentaire' => $this->demande->commentaire_gestionnaire,
+            'titre' => $estValidee
                 ? "Votre demande d'absence a été acceptée"
                 : "Votre demande d'absence a été refusée",
-            'url'               => route('dashboard'),
+            'url' => route('dashboard'),
         ];
     }
 

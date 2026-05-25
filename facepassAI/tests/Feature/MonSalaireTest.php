@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Employe;
 use App\Models\EmployeProfile;
 use App\Models\Pointage;
+use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -18,6 +19,7 @@ class MonSalaireTest extends TestCase
     use RefreshDatabase;
 
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -29,7 +31,7 @@ class MonSalaireTest extends TestCase
         $this->employe->assignRole(Role::Employe->value);
 
         $this->profile = EmployeProfile::factory()->create([
-            'user_id'      => $this->employe->id,
+            'user_id' => $this->employe->id,
             'salaire_brut' => 440000,
         ]);
     }
@@ -58,7 +60,7 @@ class MonSalaireTest extends TestCase
         // Note : consultant/gestionnaire/admin heritent de salaire.view-own
         // (perm employe propagee dans le RolePermissionSeeder). Donc le seul
         // cas de refus c'est un user sans aucun role.
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('mon-salaire.index'))

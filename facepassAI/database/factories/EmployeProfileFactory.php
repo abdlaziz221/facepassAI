@@ -38,11 +38,11 @@ class EmployeProfileFactory extends Factory
         ];
 
         return [
-            'user_id'       => Employe::factory(),
-            'matricule'     => 'EMP-' . fake()->unique()->numerify('######'),
-            'poste'         => fake()->randomElement($postes),
-            'departement'   => fake()->randomElement($departements),
-            'salaire_brut'  => fake()->randomFloat(2, 350000, 1500000), // FCFA
+            'user_id' => Employe::factory(),
+            'matricule' => 'EMP-'.fake()->unique()->numerify('######'),
+            'poste' => fake()->randomElement($postes),
+            'departement' => fake()->randomElement($departements),
+            'salaire_brut' => fake()->randomFloat(2, 350000, 1500000), // FCFA
             'photo_faciale' => null, // sera renseigné quand le microservice tournera (Sprint 3)
         ];
     }

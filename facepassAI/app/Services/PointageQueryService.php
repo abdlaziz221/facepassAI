@@ -30,29 +30,29 @@ class PointageQueryService
     /**
      * Construit le Builder filtré (sans tri, sans pagination).
      *
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      */
     public function query(array $filters = []): Builder
     {
         $q = Pointage::query()->with('employe.user');
 
-        if (!empty($filters['employe_id'])) {
+        if (! empty($filters['employe_id'])) {
             $q->where('employe_id', (int) $filters['employe_id']);
         }
 
-        if (!empty($filters['date'])) {
+        if (! empty($filters['date'])) {
             // Jour exact — prioritaire sur date_from/date_to
             $q->whereDate('created_at', $filters['date']);
         } else {
-            if (!empty($filters['date_from'])) {
+            if (! empty($filters['date_from'])) {
                 $q->whereDate('created_at', '>=', $filters['date_from']);
             }
-            if (!empty($filters['date_to'])) {
+            if (! empty($filters['date_to'])) {
                 $q->whereDate('created_at', '<=', $filters['date_to']);
             }
         }
 
-        if (!empty($filters['type']) && in_array($filters['type'], Pointage::TYPES, true)) {
+        if (! empty($filters['type']) && in_array($filters['type'], Pointage::TYPES, true)) {
             $q->where('type', $filters['type']);
         }
 
@@ -66,7 +66,7 @@ class PointageQueryService
     /**
      * Applique tri + pagination sur le Builder filtré.
      *
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      */
     public function paginate(
         array $filters = [],
@@ -74,7 +74,7 @@ class PointageQueryService
         string $sortDir = 'desc',
         int $perPage = 20
     ): LengthAwarePaginator {
-        $sortBy  = in_array($sortBy, self::SORTABLE_COLUMNS, true) ? $sortBy : 'created_at';
+        $sortBy = in_array($sortBy, self::SORTABLE_COLUMNS, true) ? $sortBy : 'created_at';
         $sortDir = strtolower($sortDir) === 'asc' ? 'asc' : 'desc';
 
         return $this->query($filters)
@@ -88,7 +88,7 @@ class PointageQueryService
      * Renvoie les comptes par type pour le jeu filtré.
      * Utile pour afficher des KPI synthétiques au-dessus du tableau.
      *
-     * @param  array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      * @return array<string, int>
      */
     public function countsByType(array $filters = []): array
@@ -99,10 +99,10 @@ class PointageQueryService
             ->pluck('n', 'type');
 
         return [
-            Pointage::TYPE_ARRIVEE     => (int) ($raw[Pointage::TYPE_ARRIVEE]     ?? 0),
+            Pointage::TYPE_ARRIVEE => (int) ($raw[Pointage::TYPE_ARRIVEE] ?? 0),
             Pointage::TYPE_DEBUT_PAUSE => (int) ($raw[Pointage::TYPE_DEBUT_PAUSE] ?? 0),
-            Pointage::TYPE_FIN_PAUSE   => (int) ($raw[Pointage::TYPE_FIN_PAUSE]   ?? 0),
-            Pointage::TYPE_DEPART      => (int) ($raw[Pointage::TYPE_DEPART]      ?? 0),
+            Pointage::TYPE_FIN_PAUSE => (int) ($raw[Pointage::TYPE_FIN_PAUSE] ?? 0),
+            Pointage::TYPE_DEPART => (int) ($raw[Pointage::TYPE_DEPART] ?? 0),
         ];
     }
 }

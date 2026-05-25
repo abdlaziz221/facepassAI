@@ -24,13 +24,15 @@ class PayrollServiceTest extends TestCase
     use RefreshDatabase;
 
     protected JoursTravail $config;
+
     protected PayrollService $service;
+
     protected EmployeProfile $emp;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->config  = JoursTravail::current();
+        $this->config = JoursTravail::current();
         $this->service = new PayrollService(new RetardService($this->config), $this->config);
 
         $this->emp = EmployeProfile::factory()->create([
@@ -51,6 +53,7 @@ class PayrollServiceTest extends TestCase
     {
         $p = Pointage::factory()->for($this->emp, 'employe')->create(['type' => $type]);
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -170,8 +173,8 @@ class PayrollServiceTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->emp, 'employe')->create([
             'date_debut' => '2026-06-08',
-            'date_fin'   => '2026-06-12',
-            'statut'     => DemandeAbsence::STATUT_VALIDEE,
+            'date_fin' => '2026-06-12',
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
         ]);
 
         // 5 jours de congé validé (lun-ven du 8 au 12) → 22 - 5 = 17 jours d'absence
@@ -183,8 +186,8 @@ class PayrollServiceTest extends TestCase
     {
         DemandeAbsence::factory()->for($this->emp, 'employe')->create([
             'date_debut' => '2026-06-08',
-            'date_fin'   => '2026-06-12',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-12',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ]);
 
         // Demande non validée → ne couvre pas → 22 jours d'absence
@@ -248,7 +251,7 @@ class PayrollServiceTest extends TestCase
         // Aucune absence : il faut pointer tous les jours
         $jours = $this->service->joursOuvrablesDuMois(2026, 6);
         foreach ($jours as $j) {
-            $this->makePointage('arrivee', $j->format('Y-m-d') . ' 08:00:00');
+            $this->makePointage('arrivee', $j->format('Y-m-d').' 08:00:00');
         }
 
         $this->assertEquals(440000, $this->service->calculerNet($this->emp, 2026, 6));
@@ -270,7 +273,7 @@ class PayrollServiceTest extends TestCase
         // On pointe tous les jours pour éviter les absences
         $jours = $this->service->joursOuvrablesDuMois(2026, 6);
         foreach ($jours as $j) {
-            $this->makePointage('arrivee', $j->format('Y-m-d') . ' 08:00:00');
+            $this->makePointage('arrivee', $j->format('Y-m-d').' 08:00:00');
         }
         // Ajoute 30 minutes de retard sur un des pointages
         $this->makePointage('arrivee', '2026-06-15 08:30:00');

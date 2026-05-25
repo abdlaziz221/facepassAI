@@ -46,27 +46,27 @@ class GestionnaireController extends Controller
         $tempPassword = Str::password(12, true, true, false, false);
 
         $gestionnaire = Gestionnaire::create([
-            'name'              => $validated['name'],
-            'email'             => $validated['email'],
-            'password'          => Hash::make($tempPassword),
-            'role'              => Role::Gestionnaire->value,
-            'est_actif'         => true,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($tempPassword),
+            'role' => Role::Gestionnaire->value,
+            'est_actif' => true,
             'email_verified_at' => now(),
         ]);
 
         $gestionnaire->assignRole(Role::Gestionnaire->value);
 
         Log::info('Gestionnaire créé par admin', [
-            'gestionnaire_id'    => $gestionnaire->id,
+            'gestionnaire_id' => $gestionnaire->id,
             'gestionnaire_email' => $gestionnaire->email,
-            'admin_id'           => $request->user()->id,
+            'admin_id' => $request->user()->id,
         ]);
 
         return redirect()
             ->route('admin.gestionnaires.index')
             ->with('success', "Compte gestionnaire pour {$gestionnaire->name} créé.")
             ->with('temp_password', $tempPassword)
-            ->with('temp_password_for', $gestionnaire->name . ' (' . $gestionnaire->email . ')');
+            ->with('temp_password_for', $gestionnaire->name.' ('.$gestionnaire->email.')');
     }
 
     public function edit(Gestionnaire $gestionnaire): View
@@ -79,14 +79,14 @@ class GestionnaireController extends Controller
         $validated = $request->validated();
 
         $gestionnaire->update([
-            'name'      => $validated['name'],
-            'email'     => $validated['email'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
             'est_actif' => (bool) ($validated['est_actif'] ?? false),
         ]);
 
         Log::info('Gestionnaire mis à jour par admin', [
             'gestionnaire_id' => $gestionnaire->id,
-            'admin_id'        => $request->user()->id,
+            'admin_id' => $request->user()->id,
         ]);
 
         return redirect()
@@ -105,8 +105,8 @@ class GestionnaireController extends Controller
                 ->route('admin.gestionnaires.index')
                 ->withErrors([
                     'delete' => "Impossible de supprimer le dernier gestionnaire tant qu'il reste "
-                              . "{$pendingCount} demande(s) d'absence en attente. "
-                              . "Traitez-les d'abord ou créez un autre gestionnaire.",
+                              ."{$pendingCount} demande(s) d'absence en attente. "
+                              ."Traitez-les d'abord ou créez un autre gestionnaire.",
                 ]);
         }
 
@@ -114,9 +114,9 @@ class GestionnaireController extends Controller
         $gestionnaire->delete();
 
         Log::info('Gestionnaire supprimé par admin', [
-            'gestionnaire_id'   => $gestionnaire->id,
+            'gestionnaire_id' => $gestionnaire->id,
             'gestionnaire_name' => $name,
-            'admin_id'          => request()->user()->id,
+            'admin_id' => request()->user()->id,
         ]);
 
         return redirect()

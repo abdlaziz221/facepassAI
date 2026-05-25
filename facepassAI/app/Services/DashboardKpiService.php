@@ -19,8 +19,7 @@ class DashboardKpiService
     public function __construct(
         public readonly RetardService $retardService,
         public readonly JoursTravail $config,
-    ) {
-    }
+    ) {}
 
     public static function fromCurrent(): self
     {
@@ -60,7 +59,7 @@ class DashboardKpiService
      */
     public function absentsAujourdhui(): int
     {
-        if (!$this->estJourOuvre(Carbon::today())) {
+        if (! $this->estJourOuvre(Carbon::today())) {
             return 0;
         }
 
@@ -98,12 +97,12 @@ class DashboardKpiService
         $taux = $totalEmployes > 0 ? round($presents / $totalEmployes * 100, 1) : 0;
 
         return [
-            'presents'            => $presents,
-            'total_employes'     => $totalEmployes,
-            'retards'             => $this->retardsAujourdhui(),
-            'absents'             => $this->absentsAujourdhui(),
+            'presents' => $presents,
+            'total_employes' => $totalEmployes,
+            'retards' => $this->retardsAujourdhui(),
+            'absents' => $this->absentsAujourdhui(),
             'demandes_en_attente' => $this->demandesEnAttente(),
-            'taux_presence'       => $taux,
+            'taux_presence' => $taux,
         ];
     }
 
@@ -160,10 +159,10 @@ class DashboardKpiService
 
         return [
             'labels' => ['En attente', 'Validées', 'Refusées'],
-            'data'   => [
+            'data' => [
                 (int) ($rows[DemandeAbsence::STATUT_EN_ATTENTE] ?? 0),
-                (int) ($rows[DemandeAbsence::STATUT_VALIDEE]    ?? 0),
-                (int) ($rows[DemandeAbsence::STATUT_REFUSEE]    ?? 0),
+                (int) ($rows[DemandeAbsence::STATUT_VALIDEE] ?? 0),
+                (int) ($rows[DemandeAbsence::STATUT_REFUSEE] ?? 0),
             ],
         ];
     }
@@ -187,19 +186,19 @@ class DashboardKpiService
         $pending = $this->demandesEnAttente();
         if ($pending >= 5) {
             $alertes->push([
-                'level'   => 'high',
-                'icon'    => '⚠',
-                'title'   => "{$pending} demandes d'absence en attente",
+                'level' => 'high',
+                'icon' => '⚠',
+                'title' => "{$pending} demandes d'absence en attente",
                 'message' => 'Plusieurs employés attendent une réponse — traitez-les rapidement.',
-                'url'     => 'demandes-absence.index',
+                'url' => 'demandes-absence.index',
             ]);
         } elseif ($pending > 0) {
             $alertes->push([
-                'level'   => 'medium',
-                'icon'    => '📋',
-                'title'   => "{$pending} demande(s) d'absence en attente",
+                'level' => 'medium',
+                'icon' => '📋',
+                'title' => "{$pending} demande(s) d'absence en attente",
                 'message' => 'À valider ou refuser.',
-                'url'     => 'demandes-absence.index',
+                'url' => 'demandes-absence.index',
             ]);
         }
 
@@ -207,30 +206,30 @@ class DashboardKpiService
         $retards = $this->retardsAujourdhui();
         if ($retards >= 5) {
             $alertes->push([
-                'level'   => 'high',
-                'icon'    => '⏰',
-                'title'   => "{$retards} retards aujourd'hui",
+                'level' => 'high',
+                'icon' => '⏰',
+                'title' => "{$retards} retards aujourd'hui",
                 'message' => 'Nombre inhabituel — vérifiez les pointages.',
-                'url'     => 'pointages.retards',
+                'url' => 'pointages.retards',
             ]);
         } elseif ($retards > 0) {
             $alertes->push([
-                'level'   => 'medium',
-                'icon'    => '⏰',
-                'title'   => "{$retards} retard(s) aujourd'hui",
+                'level' => 'medium',
+                'icon' => '⏰',
+                'title' => "{$retards} retard(s) aujourd'hui",
                 'message' => 'Consultez la liste des anomalies.',
-                'url'     => 'pointages.retards',
+                'url' => 'pointages.retards',
             ]);
         }
 
         // Horaires non configurés
-        if (!$this->config->isConfigured()) {
+        if (! $this->config->isConfigured()) {
             $alertes->push([
-                'level'   => 'medium',
-                'icon'    => '⚙',
-                'title'   => 'Horaires non configurés',
-                'message' => "Les calculs utilisent les valeurs par défaut (8h-17h). Configurez-les.",
-                'url'     => 'admin.horaires.edit',
+                'level' => 'medium',
+                'icon' => '⚙',
+                'title' => 'Horaires non configurés',
+                'message' => 'Les calculs utilisent les valeurs par défaut (8h-17h). Configurez-les.',
+                'url' => 'admin.horaires.edit',
             ]);
         }
 
@@ -239,16 +238,17 @@ class DashboardKpiService
             ->where('est_actif', true)->count();
         if ($gestActifs === 0) {
             $alertes->push([
-                'level'   => 'high',
-                'icon'    => '👤',
-                'title'   => 'Aucun gestionnaire actif',
+                'level' => 'high',
+                'icon' => '👤',
+                'title' => 'Aucun gestionnaire actif',
                 'message' => 'Les demandes d\'absence ne pourront pas être traitées. Créez un compte gestionnaire.',
-                'url'     => 'admin.gestionnaires.index',
+                'url' => 'admin.gestionnaires.index',
             ]);
         }
 
         // Tri par priorité décroissante (high > medium > low)
         $priority = ['high' => 3, 'medium' => 2, 'low' => 1];
+
         return $alertes->sortByDesc(fn ($a) => $priority[$a['level']] ?? 0)->values();
     }
 
@@ -264,6 +264,7 @@ class DashboardKpiService
             'jeudi' => 4, 'vendredi' => 5, 'samedi' => 6,
         ];
         $dows = array_map(fn ($n) => $mapping[$n] ?? -1, $noms);
+
         return in_array($date->dayOfWeek, $dows, true);
     }
 }

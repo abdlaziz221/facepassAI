@@ -37,11 +37,11 @@ class PointageTypeResolver
         $last = end($todayTypes);
 
         return match ($last) {
-            Pointage::TYPE_ARRIVEE     => Pointage::TYPE_DEBUT_PAUSE,
+            Pointage::TYPE_ARRIVEE => Pointage::TYPE_DEBUT_PAUSE,
             Pointage::TYPE_DEBUT_PAUSE => Pointage::TYPE_FIN_PAUSE,
-            Pointage::TYPE_FIN_PAUSE   => Pointage::TYPE_DEPART,
-            Pointage::TYPE_DEPART      => null,   // journée terminée
-            default                    => null,
+            Pointage::TYPE_FIN_PAUSE => Pointage::TYPE_DEPART,
+            Pointage::TYPE_DEPART => null,   // journée terminée
+            default => null,
         };
     }
 

@@ -30,7 +30,7 @@ class JoursTravail extends Model
             ->setDescriptionForEvent(fn (string $event) => match ($event) {
                 'created' => 'Configuration des horaires initialisée',
                 'updated' => 'Horaires de travail modifiés',
-                default   => $event,
+                default => $event,
             })
             ->useLogName('horaires');
     }
@@ -61,11 +61,11 @@ class JoursTravail extends Model
         return static::firstOrCreate(
             ['id' => 1],
             [
-                'jours_ouvrables'   => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
-                'heure_arrivee'     => '08:00',
+                'jours_ouvrables' => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
+                'heure_arrivee' => '08:00',
                 'heure_debut_pause' => '12:00',
-                'heure_fin_pause'   => '13:00',
-                'heure_depart'      => '17:00',
+                'heure_fin_pause' => '13:00',
+                'heure_depart' => '17:00',
             ]
         );
     }
@@ -79,9 +79,10 @@ class JoursTravail extends Model
      */
     public function isConfigured(): bool
     {
-        if (!$this->created_at || !$this->updated_at) {
+        if (! $this->created_at || ! $this->updated_at) {
             return false;
         }
+
         return abs($this->updated_at->diffInSeconds($this->created_at)) > 2;
     }
 

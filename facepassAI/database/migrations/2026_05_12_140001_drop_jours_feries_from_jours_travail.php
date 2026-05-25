@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('jours_travail', function (Blueprint $table) {
-            if (!Schema::hasColumn('jours_travail', 'jours_feries')) {
+            if (! Schema::hasColumn('jours_travail', 'jours_feries')) {
                 $table->json('jours_feries')->nullable();
             }
         });

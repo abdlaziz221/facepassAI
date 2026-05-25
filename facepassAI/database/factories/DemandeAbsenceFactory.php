@@ -17,14 +17,14 @@ class DemandeAbsenceFactory extends Factory
     public function definition(): array
     {
         $debut = $this->faker->dateTimeBetween('+1 day', '+30 days');
-        $fin   = (clone $debut)->modify('+' . rand(1, 7) . ' days');
+        $fin = (clone $debut)->modify('+'.rand(1, 7).' days');
 
         return [
-            'employe_id'              => EmployeProfile::factory(),
-            'gestionnaire_id'         => null,
-            'date_debut'              => $debut->format('Y-m-d'),
-            'date_fin'                => $fin->format('Y-m-d'),
-            'motif'                   => $this->faker->randomElement([
+            'employe_id' => EmployeProfile::factory(),
+            'gestionnaire_id' => null,
+            'date_debut' => $debut->format('Y-m-d'),
+            'date_fin' => $fin->format('Y-m-d'),
+            'motif' => $this->faker->randomElement([
                 'Congé annuel',
                 'Mariage',
                 'Naissance',
@@ -33,7 +33,7 @@ class DemandeAbsenceFactory extends Factory
                 'Formation externe',
                 'Convenance personnelle',
             ]),
-            'statut'                  => DemandeAbsence::STATUT_EN_ATTENTE,
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
             'commentaire_gestionnaire' => null,
         ];
     }
@@ -42,8 +42,8 @@ class DemandeAbsenceFactory extends Factory
     public function validee(?Gestionnaire $gestionnaire = null, string $commentaire = 'Accord donné'): static
     {
         return $this->state(fn () => [
-            'statut'                  => DemandeAbsence::STATUT_VALIDEE,
-            'gestionnaire_id'         => $gestionnaire?->id ?? Gestionnaire::factory(),
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
+            'gestionnaire_id' => $gestionnaire?->id ?? Gestionnaire::factory(),
             'commentaire_gestionnaire' => $commentaire,
         ]);
     }
@@ -52,8 +52,8 @@ class DemandeAbsenceFactory extends Factory
     public function refusee(?Gestionnaire $gestionnaire = null, string $commentaire = 'Effectif insuffisant'): static
     {
         return $this->state(fn () => [
-            'statut'                  => DemandeAbsence::STATUT_REFUSEE,
-            'gestionnaire_id'         => $gestionnaire?->id ?? Gestionnaire::factory(),
+            'statut' => DemandeAbsence::STATUT_REFUSEE,
+            'gestionnaire_id' => $gestionnaire?->id ?? Gestionnaire::factory(),
             'commentaire_gestionnaire' => $commentaire,
         ]);
     }
@@ -62,8 +62,8 @@ class DemandeAbsenceFactory extends Factory
     public function enAttente(): static
     {
         return $this->state(fn () => [
-            'statut'                  => DemandeAbsence::STATUT_EN_ATTENTE,
-            'gestionnaire_id'         => null,
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
+            'gestionnaire_id' => null,
             'commentaire_gestionnaire' => null,
         ]);
     }

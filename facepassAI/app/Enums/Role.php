@@ -12,9 +12,9 @@ namespace App\Enums;
  */
 enum Role: string
 {
-    case Employe        = 'employe';
-    case Consultant     = 'consultant';
-    case Gestionnaire   = 'gestionnaire';
+    case Employe = 'employe';
+    case Consultant = 'consultant';
+    case Gestionnaire = 'gestionnaire';
     case Administrateur = 'administrateur';
 
     /**
@@ -23,9 +23,9 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
-            self::Employe        => 'Employé',
-            self::Consultant     => 'Consultant',
-            self::Gestionnaire   => 'Gestionnaire',
+            self::Employe => 'Employé',
+            self::Consultant => 'Consultant',
+            self::Gestionnaire => 'Gestionnaire',
             self::Administrateur => 'Administrateur',
         };
     }

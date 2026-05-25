@@ -29,19 +29,18 @@ class PayrollService
 {
     private const FRENCH_DAY_TO_DOW = [
         'dimanche' => 0,
-        'lundi'    => 1,
-        'mardi'    => 2,
+        'lundi' => 1,
+        'mardi' => 2,
         'mercredi' => 3,
-        'jeudi'    => 4,
+        'jeudi' => 4,
         'vendredi' => 5,
-        'samedi'   => 6,
+        'samedi' => 6,
     ];
 
     public function __construct(
         public readonly RetardService $retardService,
         public readonly JoursTravail $config,
-    ) {
-    }
+    ) {}
 
     public static function fromCurrent(): self
     {
@@ -100,12 +99,12 @@ class PayrollService
     {
         $brut = $this->calculerSalaireBrut($emp);
 
-        $heuresParJour    = $this->heuresParJourTheoriques();
-        $joursOuvrables   = $this->joursOuvrablesDuMois($year, $month);
-        $heuresMois       = $heuresParJour * count($joursOuvrables);
-        $tarifHoraire     = $heuresMois > 0 ? $brut / $heuresMois : 0.0;
-        $tarifMinute      = $tarifHoraire / 60;
-        $tarifJournalier  = $tarifHoraire * $heuresParJour;
+        $heuresParJour = $this->heuresParJourTheoriques();
+        $joursOuvrables = $this->joursOuvrablesDuMois($year, $month);
+        $heuresMois = $heuresParJour * count($joursOuvrables);
+        $tarifHoraire = $heuresMois > 0 ? $brut / $heuresMois : 0.0;
+        $tarifMinute = $tarifHoraire / 60;
+        $tarifJournalier = $tarifHoraire * $heuresParJour;
 
         // --- Pointages du mois → retards + départs anticipés
         $pointages = Pointage::where('employe_id', $emp->id)
@@ -152,21 +151,22 @@ class PayrollService
 
             $estCouvertParAbsence = $absencesValidees->contains(function ($a) use ($jour) {
                 $debut = $a->date_debut instanceof Carbon ? $a->date_debut : Carbon::parse($a->date_debut);
-                $fin   = $a->date_fin   instanceof Carbon ? $a->date_fin   : Carbon::parse($a->date_fin);
+                $fin = $a->date_fin   instanceof Carbon ? $a->date_fin : Carbon::parse($a->date_fin);
+
                 return $jour->betweenIncluded($debut->startOfDay(), $fin->endOfDay());
             });
 
-            if (!$estCouvertParAbsence) {
+            if (! $estCouvertParAbsence) {
                 $joursAbsenceDetail[] = $key;
             }
         }
         $joursAbsence = count($joursAbsenceDetail);
 
         // --- Calcul des montants
-        $montantRetards    = round($minutesRetard   * $tarifMinute,    2);
-        $montantAnticipes  = round($minutesAnticipe * $tarifMinute,    2);
-        $montantAbsences   = round($joursAbsence    * $tarifJournalier, 2);
-        $total             = round($montantRetards + $montantAnticipes + $montantAbsences, 2);
+        $montantRetards = round($minutesRetard * $tarifMinute, 2);
+        $montantAnticipes = round($minutesAnticipe * $tarifMinute, 2);
+        $montantAbsences = round($joursAbsence * $tarifJournalier, 2);
+        $total = round($montantRetards + $montantAnticipes + $montantAbsences, 2);
 
         return [
             'retards' => [
@@ -178,18 +178,18 @@ class PayrollService
                 'montant' => $montantAnticipes,
             ],
             'absences' => [
-                'jours'         => $joursAbsence,
-                'jours_detail'  => $joursAbsenceDetail,
-                'montant'       => $montantAbsences,
+                'jours' => $joursAbsence,
+                'jours_detail' => $joursAbsenceDetail,
+                'montant' => $montantAbsences,
             ],
             'total' => $total,
-            'meta'  => [
+            'meta' => [
                 'jours_ouvrables_mois' => count($joursOuvrables),
-                'heures_par_jour'      => round($heuresParJour, 2),
-                'heures_mois'          => round($heuresMois, 2),
-                'tarif_horaire'        => round($tarifHoraire, 2),
-                'tarif_minute'         => round($tarifMinute, 4),
-                'tarif_journalier'     => round($tarifJournalier, 2),
+                'heures_par_jour' => round($heuresParJour, 2),
+                'heures_mois' => round($heuresMois, 2),
+                'tarif_horaire' => round($tarifHoraire, 2),
+                'tarif_minute' => round($tarifMinute, 4),
+                'tarif_journalier' => round($tarifJournalier, 2),
             ],
         ];
     }
@@ -202,6 +202,7 @@ class PayrollService
     {
         $brut = $this->calculerSalaireBrut($emp);
         $deductions = $this->calculerDeductions($emp, $year, $month);
+
         return round(max(0, $brut - $deductions['total']), 2);
     }
 
@@ -212,9 +213,9 @@ class PayrollService
      */
     public function calculerSalaireMensuel(EmployeProfile $emp, int $year, int $month): array
     {
-        $brut       = $this->calculerSalaireBrut($emp);
+        $brut = $this->calculerSalaireBrut($emp);
         $deductions = $this->calculerDeductions($emp, $year, $month);
-        $net        = round(max(0, $brut - $deductions['total']), 2);
+        $net = round(max(0, $brut - $deductions['total']), 2);
 
         return compact('year', 'month', 'brut', 'deductions', 'net');
     }
@@ -231,9 +232,9 @@ class PayrollService
         $secPDb = $this->parseToSeconds($this->config->heure_debut_pause);
         $secPFn = $this->parseToSeconds($this->config->heure_fin_pause);
 
-        $brut  = max(0, $secDep - $secArr);
+        $brut = max(0, $secDep - $secArr);
         $pause = max(0, $secPFn - $secPDb);
-        $net   = max(0, $brut - $pause);
+        $net = max(0, $brut - $pause);
 
         return $net / 3600;
     }
@@ -253,7 +254,7 @@ class PayrollService
         );
 
         $start = Carbon::create($year, $month, 1);
-        $end   = $start->copy()->endOfMonth();
+        $end = $start->copy()->endOfMonth();
 
         $feries = JourFerie::query()
             ->whereYear('date', $year)
@@ -265,16 +266,17 @@ class PayrollService
         $jours = [];
         for ($d = $start->copy(); $d->lessThanOrEqualTo($end); $d = $d->copy()->addDay()) {
             if (in_array($d->dayOfWeek, $dows, true)
-                && !in_array($d->format('Y-m-d'), $feries, true)) {
+                && ! in_array($d->format('Y-m-d'), $feries, true)) {
                 $jours[] = $d->copy();
             }
         }
+
         return $jours;
     }
 
     private function parseToSeconds(?string $time): int
     {
-        if (!$time) {
+        if (! $time) {
             return 0;
         }
         $time = substr($time, 0, 8);
@@ -282,6 +284,7 @@ class PayrollService
         $h = (int) ($parts[0] ?? 0);
         $m = (int) ($parts[1] ?? 0);
         $s = (int) ($parts[2] ?? 0);
+
         return $h * 3600 + $m * 60 + $s;
     }
 }

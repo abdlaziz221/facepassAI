@@ -32,7 +32,7 @@ class JourFerie extends Model
                 'created' => 'Jour férié ajouté',
                 'updated' => 'Jour férié modifié',
                 'deleted' => 'Jour férié supprimé',
-                default   => $event,
+                default => $event,
             })
             ->useLogName('jours_feries');
     }
@@ -54,6 +54,7 @@ class JourFerie extends Model
     public static function isFerie(Carbon|string $date): bool
     {
         $carbon = $date instanceof Carbon ? $date : Carbon::parse($date);
+
         return static::whereDate('date', $carbon->toDateString())->exists();
     }
 
@@ -63,6 +64,7 @@ class JourFerie extends Model
     public static function libelleFor(Carbon|string $date): ?string
     {
         $carbon = $date instanceof Carbon ? $date : Carbon::parse($date);
+
         return static::whereDate('date', $carbon->toDateString())
             ->value('libelle');
     }

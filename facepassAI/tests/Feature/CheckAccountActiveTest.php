@@ -30,14 +30,14 @@ class CheckAccountActiveTest extends TestCase
     public function test_active_user_can_login(): void
     {
         $user = Employe::factory()->create([
-            'email'     => 'active@test.com',
-            'password'  => Hash::make('password'),
+            'email' => 'active@test.com',
+            'password' => Hash::make('password'),
             'est_actif' => true,
         ]);
         $user->assignRole('employe');
 
         $response = $this->post('/login', [
-            'email'    => 'active@test.com',
+            'email' => 'active@test.com',
             'password' => 'password',
         ]);
 
@@ -48,14 +48,14 @@ class CheckAccountActiveTest extends TestCase
     public function test_inactive_user_cannot_login(): void
     {
         $user = Employe::factory()->create([
-            'email'     => 'inactive@test.com',
-            'password'  => Hash::make('password'),
+            'email' => 'inactive@test.com',
+            'password' => Hash::make('password'),
             'est_actif' => false,
         ]);
         $user->assignRole('employe');
 
         $response = $this->post('/login', [
-            'email'    => 'inactive@test.com',
+            'email' => 'inactive@test.com',
             'password' => 'password',
         ]);
 
@@ -66,14 +66,14 @@ class CheckAccountActiveTest extends TestCase
     public function test_inactive_user_login_shows_clear_french_message(): void
     {
         $user = Employe::factory()->create([
-            'email'     => 'inactive2@test.com',
-            'password'  => Hash::make('password'),
+            'email' => 'inactive2@test.com',
+            'password' => Hash::make('password'),
             'est_actif' => false,
         ]);
         $user->assignRole('employe');
 
         $response = $this->post('/login', [
-            'email'    => 'inactive2@test.com',
+            'email' => 'inactive2@test.com',
             'password' => 'password',
         ]);
 
@@ -89,8 +89,8 @@ class CheckAccountActiveTest extends TestCase
     public function test_user_logged_in_is_logged_out_when_deactivated(): void
     {
         $user = Employe::factory()->create([
-            'email'     => 'foo@test.com',
-            'password'  => Hash::make('password'),
+            'email' => 'foo@test.com',
+            'password' => Hash::make('password'),
             'est_actif' => true,
         ]);
         $user->assignRole('employe');

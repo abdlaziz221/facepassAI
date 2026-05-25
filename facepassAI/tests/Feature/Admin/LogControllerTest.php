@@ -4,9 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
 use App\Models\Administrateur;
-use App\Models\EmployeProfile;
 use App\Models\Employe;
-use App\Models\Gestionnaire;
+use App\Models\EmployeProfile;
 use App\Models\JourFerie;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,6 +20,7 @@ class LogControllerTest extends TestCase
     use RefreshDatabase;
 
     protected Administrateur $admin;
+
     protected Employe $employe;
 
     protected function setUp(): void

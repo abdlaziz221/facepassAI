@@ -49,6 +49,6 @@ class AuthenticationTest extends TestCase
         $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
-      $response->assertRedirect('/login');  // notre logout redirige vers la page de login
+        $response->assertRedirect('/login');  // notre logout redirige vers la page de login
     }
 }

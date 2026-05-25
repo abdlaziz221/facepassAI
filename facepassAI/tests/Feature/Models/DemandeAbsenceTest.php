@@ -7,7 +7,9 @@ use App\Models\DemandeAbsence;
 use App\Models\EmployeProfile;
 use App\Models\Gestionnaire;
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -31,14 +33,14 @@ class DemandeAbsenceTest extends TestCase
     public function test_les_constantes_de_statut_sont_exposees(): void
     {
         $this->assertEquals('en_attente', DemandeAbsence::STATUT_EN_ATTENTE);
-        $this->assertEquals('validee',    DemandeAbsence::STATUT_VALIDEE);
-        $this->assertEquals('refusee',    DemandeAbsence::STATUT_REFUSEE);
+        $this->assertEquals('validee', DemandeAbsence::STATUT_VALIDEE);
+        $this->assertEquals('refusee', DemandeAbsence::STATUT_REFUSEE);
         $this->assertCount(3, DemandeAbsence::STATUTS);
     }
 
     public function test_le_modele_utilise_la_bonne_table(): void
     {
-        $this->assertEquals('demandes_absence', (new DemandeAbsence())->getTable());
+        $this->assertEquals('demandes_absence', (new DemandeAbsence)->getTable());
     }
 
     public function test_statut_par_defaut_est_en_attente(): void
@@ -55,11 +57,11 @@ class DemandeAbsenceTest extends TestCase
     {
         $demande = DemandeAbsence::factory()->create([
             'date_debut' => '2026-06-15',
-            'date_fin'   => '2026-06-20',
+            'date_fin' => '2026-06-20',
         ]);
 
-        $this->assertInstanceOf(\Carbon\Carbon::class, $demande->date_debut);
-        $this->assertInstanceOf(\Carbon\Carbon::class, $demande->date_fin);
+        $this->assertInstanceOf(Carbon::class, $demande->date_debut);
+        $this->assertInstanceOf(Carbon::class, $demande->date_fin);
         $this->assertEquals('2026-06-15', $demande->date_debut->format('Y-m-d'));
         $this->assertEquals('2026-06-20', $demande->date_fin->format('Y-m-d'));
     }
@@ -79,7 +81,7 @@ class DemandeAbsenceTest extends TestCase
 
     public function test_demande_appartient_a_un_gestionnaire_quand_validee(): void
     {
-        $profile      = EmployeProfile::factory()->create();
+        $profile = EmployeProfile::factory()->create();
         $gestionnaire = Gestionnaire::factory()->create();
         $gestionnaire->assignRole(Role::Gestionnaire->value);
 
@@ -163,7 +165,7 @@ class DemandeAbsenceTest extends TestCase
 
     public function test_statut_invalide_rejete_par_la_db(): void
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         DemandeAbsence::factory()->create(['statut' => 'inconnu']);
     }

@@ -30,6 +30,7 @@ class JoursTravailTest extends TestCase
     {
         $user = Administrateur::factory()->create();
         $user->assignRole(Role::Administrateur->value);
+
         return $this->actingAs($user);
     }
 
@@ -51,7 +52,7 @@ class JoursTravailTest extends TestCase
 
     public function test_current_retourne_le_singleton_existant(): void
     {
-        $first  = JoursTravail::current();
+        $first = JoursTravail::current();
         $second = JoursTravail::current();
 
         $this->assertEquals($first->id, $second->id);
@@ -60,7 +61,7 @@ class JoursTravailTest extends TestCase
 
     public function test_modele_utilise_la_table_jours_travail(): void
     {
-        $this->assertEquals('jours_travail', (new JoursTravail())->getTable());
+        $this->assertEquals('jours_travail', (new JoursTravail)->getTable());
     }
 
     public function test_les_constantes_de_jours_sont_exposees(): void
@@ -165,10 +166,10 @@ class JoursTravailTest extends TestCase
     {
         $this->asAdmin()
             ->put('/admin/horaires', [
-                'heure_arrivee'     => '09:00',
+                'heure_arrivee' => '09:00',
                 'heure_debut_pause' => '12:00',
-                'heure_fin_pause'   => '13:00',
-                'heure_depart'      => '18:00',
+                'heure_fin_pause' => '13:00',
+                'heure_depart' => '18:00',
             ])
             ->assertSessionHasErrors('jours_ouvrables');
     }
@@ -177,11 +178,11 @@ class JoursTravailTest extends TestCase
     {
         $this->asAdmin()
             ->put('/admin/horaires', [
-                'jours_ouvrables'   => ['lundi'],
-                'heure_arrivee'     => '09:00',
+                'jours_ouvrables' => ['lundi'],
+                'heure_arrivee' => '09:00',
                 'heure_debut_pause' => '08:00',
-                'heure_fin_pause'   => '13:00',
-                'heure_depart'      => '18:00',
+                'heure_fin_pause' => '13:00',
+                'heure_depart' => '18:00',
             ])
             ->assertSessionHasErrors('heure_debut_pause');
     }
@@ -190,11 +191,11 @@ class JoursTravailTest extends TestCase
     {
         $this->asAdmin()
             ->put('/admin/horaires', [
-                'jours_ouvrables'   => ['lundi', 'mardi', 'mercredi'],
-                'heure_arrivee'     => '08:30',
+                'jours_ouvrables' => ['lundi', 'mardi', 'mercredi'],
+                'heure_arrivee' => '08:30',
                 'heure_debut_pause' => '12:30',
-                'heure_fin_pause'   => '13:30',
-                'heure_depart'      => '17:30',
+                'heure_fin_pause' => '13:30',
+                'heure_depart' => '17:30',
             ])
             ->assertRedirect(route('admin.horaires.edit'))
             ->assertSessionHas('success');

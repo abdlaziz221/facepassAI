@@ -20,11 +20,11 @@ class JoursTravailSeeder extends Seeder
         JoursTravail::updateOrCreate(
             ['id' => 1],
             [
-                'jours_ouvrables'   => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
-                'heure_arrivee'     => '08:00',
+                'jours_ouvrables' => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
+                'heure_arrivee' => '08:00',
                 'heure_debut_pause' => '12:00',
-                'heure_fin_pause'   => '13:00',
-                'heure_depart'      => '17:00',
+                'heure_fin_pause' => '13:00',
+                'heure_depart' => '17:00',
             ]
         );
     }

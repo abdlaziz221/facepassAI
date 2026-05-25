@@ -23,6 +23,7 @@ class EmployeProfile extends Model
 {
     /** @use HasFactory<EmployeProfileFactory> */
     use HasFactory;
+
     use LogsActivity;
 
     protected $table = 'employes';
@@ -40,7 +41,7 @@ class EmployeProfile extends Model
     protected function casts(): array
     {
         return [
-            'salaire_brut'    => 'decimal:2',
+            'salaire_brut' => 'decimal:2',
             'encodage_facial' => 'array',
         ];
     }
@@ -81,7 +82,7 @@ class EmployeProfile extends Model
                 'created' => 'Création employé',
                 'updated' => 'Modification employé',
                 'deleted' => 'Suppression employé',
-                default   => $event,
+                default => $event,
             })
             ->useLogName('employes');
     }

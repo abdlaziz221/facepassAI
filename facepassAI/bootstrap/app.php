@@ -39,8 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
         |   ->middleware('role_or_permission:gestionnaire|absences.validate')
         */
         $middleware->alias([
-            'role'               => RoleMiddleware::class,
-            'permission'         => PermissionMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
     })

@@ -30,10 +30,13 @@ class Pointage extends Model
     use HasFactory;
 
     /** Types de pointage acceptés (correspond à l'enum de la migration). */
-    public const TYPE_ARRIVEE     = 'arrivee';
+    public const TYPE_ARRIVEE = 'arrivee';
+
     public const TYPE_DEBUT_PAUSE = 'debut_pause';
-    public const TYPE_FIN_PAUSE   = 'fin_pause';
-    public const TYPE_DEPART      = 'depart';
+
+    public const TYPE_FIN_PAUSE = 'fin_pause';
+
+    public const TYPE_DEPART = 'depart';
 
     public const TYPES = [
         self::TYPE_ARRIVEE,

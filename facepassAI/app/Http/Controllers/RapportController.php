@@ -68,20 +68,20 @@ class RapportController extends Controller
                 ->count();
 
             $pdf = Pdf::loadView('pdf.rapport-presences', [
-                'pointages'     => $pointages,
+                'pointages' => $pointages,
                 'retardService' => $retardService,
-                'data'          => $data,
-                'employe'       => $employe,
-                'countRetards'  => $countRetards,
-                'countDeparts'  => $countDeparts,
+                'data' => $data,
+                'employe' => $employe,
+                'countRetards' => $countRetards,
+                'countDeparts' => $countDeparts,
             ])->setPaper('a4', 'portrait');
 
-            return $pdf->download($filename . '.pdf');
+            return $pdf->download($filename.'.pdf');
         }
 
         return Excel::download(
             new RapportPresenceExport($pointages, $retardService, $data),
-            $filename . '.xlsx'
+            $filename.'.xlsx'
         );
     }
 }
