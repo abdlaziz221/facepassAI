@@ -223,7 +223,10 @@ Route::middleware(['auth', 'can:logs.view'])
 Route::middleware(['auth', 'can:pointages.view-own'])->group(function () {
     Route::get('/mes-pointages', [PointageController::class, 'mesPointages'])
         ->name('mes-pointages.index');
-    // Sprint 7 — QR code personnel
+});
+
+// Sprint 7 — QR code personnel (employé uniquement — firstOrFail sur EmployeProfile)
+Route::middleware(['auth', 'role:employe'])->group(function () {
     Route::get('/mon-qr', [PointageController::class, 'monQr'])
         ->name('pointages.mon-qr');
 });

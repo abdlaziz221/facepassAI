@@ -249,7 +249,7 @@ class PointageController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
                 'Employé', 'Matricule', 'Date', 'Heure', 'Type',
-                'Heure théorique', 'Écart (min)', 'Catégorie',
+                'Heure théorique', 'Écart (min)', 'Catégorie', 'Source',
             ], ';');
 
             foreach ($rows as $p) {
@@ -263,6 +263,7 @@ class PointageController extends Controller
                     $a['heure_theorique'] ?? '',
                     $a['ecart_minutes'],
                     $a['is_retard'] ? 'Retard' : 'Départ anticipé',
+                    $p->source ?? 'facial',
                 ], ';');
             }
             fclose($out);
