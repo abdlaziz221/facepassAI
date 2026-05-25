@@ -101,16 +101,17 @@
             </select>
         </div>
 
-        {{-- Saisie --}}
+        {{-- Source (Sprint 7) --}}
         <div>
-            <label style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Saisie</label>
-            <select name="manuel"
+            <label style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Source</label>
+            <select name="source"
                     style="width: 100%; padding: 9px 12px; background: rgba(0,0,0,0.4);
                            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
                            color: white; font-size: 14px;">
                 <option value="">— Toutes —</option>
-                <option value="0" {{ ($filters['manuel'] ?? '') === '0' ? 'selected' : '' }}>Biométrique</option>
-                <option value="1" {{ ($filters['manuel'] ?? '') === '1' ? 'selected' : '' }}>Manuelle</option>
+                <option value="facial"  {{ ($filters['source'] ?? '') === 'facial'  ? 'selected' : '' }}>🟢 Facial</option>
+                <option value="qr_code" {{ ($filters['source'] ?? '') === 'qr_code' ? 'selected' : '' }}>🟡 QR Code</option>
+                <option value="manuel"  {{ ($filters['source'] ?? '') === 'manuel'  ? 'selected' : '' }}>🟣 Manuel</option>
             </select>
         </div>
 
@@ -182,7 +183,7 @@
                     </th>
                     <th style="text-align: left; padding: 12px 16px; font-size: 12px;
                                text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af;
-                               border-bottom: 1px solid rgba(255,255,255,0.06);">Saisie</th>
+                               border-bottom: 1px solid rgba(255,255,255,0.06);">Source</th>
                 </tr>
             </thead>
             <tbody>
@@ -221,19 +222,21 @@
                             </div>
                         </td>
                         <td style="padding: 14px 16px;">
-                            @if ($p->manuel)
-                                <span style="display: inline-block; padding: 3px 8px; border-radius: 6px;
-                                             background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25);
-                                             color: #fde68a; font-size: 11px; font-weight: 600;"
-                                      title="{{ $p->motif_manuel }}">
-                                    Manuelle
-                                </span>
-                            @else
-                                <span style="display: inline-block; padding: 3px 8px; border-radius: 6px;
-                                             background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
-                                             color: #a5b4fc; font-size: 11px; font-weight: 600;">
-                                    Biométrique
-                                </span>
+                            @php $src = $p->sourceLabel(); @endphp
+                            <span style="display: inline-block; padding: 3px 10px; border-radius: 6px;
+                                         background: {{ $src['bg'] }}; border: 1px solid {{ $src['color'] }}40;
+                                         color: {{ $src['color'] }}; font-size: 11px; font-weight: 600;"
+                                  title="{{ $p->motif_manuel ?? '' }}">
+                                @if ($p->source === 'facial')  🟢
+                                @elseif ($p->source === 'qr_code') 🟡
+                                @else 🟣
+                                @endif
+                                {{ $src['label'] }}
+                            </span>
+                            @if ($p->source === 'qr_code')
+                                <div style="font-size: 10px; color: #f59e0b; margin-top: 4px;">
+                                    ⚠ À vérifier
+                                </div>
                             @endif
                         </td>
                     </tr>

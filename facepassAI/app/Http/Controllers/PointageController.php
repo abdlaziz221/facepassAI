@@ -87,10 +87,11 @@ class PointageController extends Controller
     {
         $filters = [
             'employe_id' => $request->input('employe_id'),
-            'date_from' => $request->input('date_from'),
-            'date_to' => $request->input('date_to'),
-            'type' => $request->input('type'),
-            'manuel' => $request->input('manuel'),
+            'date_from'  => $request->input('date_from'),
+            'date_to'    => $request->input('date_to'),
+            'type'       => $request->input('type'),
+            'manuel'     => $request->input('manuel'),
+            'source'     => $request->input('source'),   // Sprint 7
         ];
 
         $sortBy = (string) $request->input('sort', 'created_at');
@@ -326,8 +327,9 @@ class PointageController extends Controller
 
         $pointage = Pointage::create([
             'employe_id' => $profile->id,
-            'type' => $validated['type'],
-            'manuel' => false,
+            'type'       => $validated['type'],
+            'manuel'     => false,
+            'source'     => Pointage::SOURCE_FACIAL,
         ]);
 
         $request->session()->forget(self::SESSION_FAILURES_KEY);
@@ -393,10 +395,11 @@ class PointageController extends Controller
         }
 
         $pointage = Pointage::create([
-            'employe_id' => $profile->id,
-            'type' => $validated['type'],
-            'manuel' => true,
+            'employe_id'   => $profile->id,
+            'type'         => $validated['type'],
+            'manuel'       => true,
             'motif_manuel' => $validated['motif'],
+            'source'       => Pointage::SOURCE_MANUEL,
         ]);
 
         Log::info('Pointage manuel créé', [
@@ -518,11 +521,13 @@ class PointageController extends Controller
             ], 422);
         }
 
+        // QR code = backup biométrique → marqué manuel=true (à vérifier par le gestionnaire)
         $pointage = Pointage::create([
             'employe_id'   => $profile->id,
             'type'         => $type,
-            'manuel'       => false,
-            'motif_manuel' => 'QR code',
+            'manuel'       => true,
+            'motif_manuel' => 'Backup QR code — à vérifier',
+            'source'       => Pointage::SOURCE_QR_CODE,
         ]);
 
         Log::info('Pointage QR enregistré', [

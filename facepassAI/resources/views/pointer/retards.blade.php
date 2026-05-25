@@ -140,6 +140,9 @@
                     <th style="text-align: left; padding: 12px 16px; font-size: 12px;
                                text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af;
                                border-bottom: 1px solid rgba(255,255,255,0.06);">Catégorie</th>
+                    <th style="text-align: left; padding: 12px 16px; font-size: 12px;
+                               text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af;
+                               border-bottom: 1px solid rgba(255,255,255,0.06);">Source</th>
                 </tr>
             </thead>
             <tbody>
@@ -186,10 +189,28 @@
                                 {{ $isR ? 'Retard' : 'Départ anticipé' }}
                             </span>
                         </td>
+                        <td style="padding: 14px 16px;">
+                            @php $src = $p->sourceLabel(); @endphp
+                            <span style="display: inline-block; padding: 3px 10px; border-radius: 6px;
+                                         background: {{ $src['bg'] }}; border: 1px solid {{ $src['color'] }}40;
+                                         color: {{ $src['color'] }}; font-size: 11px; font-weight: 600;"
+                                  title="{{ $p->motif_manuel ?? '' }}">
+                                @if ($p->source === 'facial')  🟢
+                                @elseif ($p->source === 'qr_code') 🟡
+                                @else 🟣
+                                @endif
+                                {{ $src['label'] }}
+                            </span>
+                            @if ($p->source === 'qr_code')
+                                <div style="font-size: 10px; color: #f59e0b; margin-top: 4px;">
+                                    ⚠ À vérifier
+                                </div>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="padding: 40px 16px; text-align: center; color: #6b7280; font-size: 14px;">
+                        <td colspan="7" style="padding: 40px 16px; text-align: center; color: #6b7280; font-size: 14px;">
                             Aucun retard ni départ anticipé
                             @if (array_filter($filters))
                                 pour ces filtres.

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
  *   - date_to    : borne haute incluse (Y-m-d)
  *   - type       : un type parmi Pointage::TYPES
  *   - manuel     : booléen — true = pointages manuels uniquement
+ *   - source     : facial | qr_code | manuel (Sprint 7)
  *
  * Tri supporté : created_at | type. Par défaut : created_at desc.
  */
@@ -58,6 +59,12 @@ class PointageQueryService
 
         if (array_key_exists('manuel', $filters) && $filters['manuel'] !== null && $filters['manuel'] !== '') {
             $q->where('manuel', (bool) $filters['manuel']);
+        }
+
+        // Filtre source (Sprint 7)
+        $sourceAllowed = [Pointage::SOURCE_FACIAL, Pointage::SOURCE_QR_CODE, Pointage::SOURCE_MANUEL];
+        if (! empty($filters['source']) && in_array($filters['source'], $sourceAllowed, true)) {
+            $q->where('source', $filters['source']);
         }
 
         return $q;
