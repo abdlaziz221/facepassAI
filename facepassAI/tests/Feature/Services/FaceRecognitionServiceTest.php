@@ -14,6 +14,7 @@ use Tests\TestCase;
 class FaceRecognitionServiceTest extends TestCase
 {
     protected FaceRecognitionService $service;
+
     protected string $baseUrl = 'http://face-service-test:8001';
 
     /** Crée une fausse photo sans GD pour éviter les segfaults Windows PHP 8.3. */
@@ -21,7 +22,8 @@ class FaceRecognitionServiceTest extends TestCase
     {
         $tmp = tempnam(sys_get_temp_dir(), 'facetest_');
         // Minimal JPEG header (magic bytes) — valid binary, no GD needed
-        file_put_contents($tmp, "\xFF\xD8\xFF\xE0" . str_repeat("\x00", 16));
+        file_put_contents($tmp, "\xFF\xD8\xFF\xE0".str_repeat("\x00", 16));
+
         return new UploadedFile($tmp, $name, 'image/jpeg', null, true);
     }
 
@@ -32,12 +34,12 @@ class FaceRecognitionServiceTest extends TestCase
         // Force l'URL pour avoir des assertions stables.
         // retries = 0 pour éviter le crash GuzzleHttp/Windows lors des ConnectionException.
         config([
-            'services.face_recognition.url'     => $this->baseUrl,
+            'services.face_recognition.url' => $this->baseUrl,
             'services.face_recognition.timeout' => 3,
             'services.face_recognition.retries' => 0,
         ]);
 
-        $this->service = new FaceRecognitionService();
+        $this->service = new FaceRecognitionService;
     }
 
     // ============================================================
@@ -49,14 +51,14 @@ class FaceRecognitionServiceTest extends TestCase
         $fakeEmbedding = array_fill(0, 128, 0.1);
         Http::fake([
             "{$this->baseUrl}/encode" => Http::response([
-                'detected'    => true,
-                'embedding'   => $fakeEmbedding,
+                'detected' => true,
+                'embedding' => $fakeEmbedding,
                 'faces_found' => 1,
-                'message'     => 'OK',
+                'message' => 'OK',
             ], 200),
         ]);
 
-        $photo  = $this->fakePhoto('selfie.jpg');
+        $photo = $this->fakePhoto('selfie.jpg');
         $result = $this->service->encode($photo);
 
         $this->assertIsArray($result);
@@ -72,7 +74,7 @@ class FaceRecognitionServiceTest extends TestCase
             ], 400),
         ]);
 
-        $photo  = $this->fakePhoto('vide.jpg');
+        $photo = $this->fakePhoto('vide.jpg');
         $result = $this->service->encode($photo);
 
         $this->assertNull($result);
@@ -84,7 +86,7 @@ class FaceRecognitionServiceTest extends TestCase
             "{$this->baseUrl}/encode" => Http::response('Internal Server Error', 500),
         ]);
 
-        $photo  = $this->fakePhoto('selfie.jpg');
+        $photo = $this->fakePhoto('selfie.jpg');
         $result = $this->service->encode($photo);
 
         $this->assertNull($result);
@@ -96,7 +98,7 @@ class FaceRecognitionServiceTest extends TestCase
         // sur Windows + PHP 8.3.x et provoque un segfault (exit -1073741819).
         // Le chemin catch (\Throwable $e) est déjà couvert par le test erreur serveur 500.
         $this->markTestSkipped(
-            'ConnectionException + Http::fake() → segfault GuzzleHttp/curl sur Windows PHP 8.3 — ' .
+            'ConnectionException + Http::fake() → segfault GuzzleHttp/curl sur Windows PHP 8.3 — '.
             'coverage équivalente via test_encode_retourne_null_si_erreur_serveur.'
         );
     }
@@ -126,17 +128,17 @@ class FaceRecognitionServiceTest extends TestCase
     public function test_match_retourne_donnees_complete(): void
     {
         $expected = [
-            'match'      => true,
-            'distance'   => 0.3214,
-            'threshold'  => 0.6,
+            'match' => true,
+            'distance' => 0.3214,
+            'threshold' => 0.6,
             'confidence' => 0.6786,
         ];
         Http::fake([
             "{$this->baseUrl}/match" => Http::response($expected, 200),
         ]);
 
-        $emb1   = array_fill(0, 128, 0.1);
-        $emb2   = array_fill(0, 128, 0.12);
+        $emb1 = array_fill(0, 128, 0.1);
+        $emb2 = array_fill(0, 128, 0.12);
         $result = $this->service->match($emb1, $emb2);
 
         $this->assertEquals($expected, $result);
@@ -147,9 +149,9 @@ class FaceRecognitionServiceTest extends TestCase
     {
         Http::fake([
             "{$this->baseUrl}/match" => Http::response([
-                'match'      => false,
-                'distance'   => 0.5,
-                'threshold'  => 0.3,
+                'match' => false,
+                'distance' => 0.5,
+                'threshold' => 0.3,
                 'confidence' => 0.5,
             ], 200),
         ]);
@@ -160,6 +162,7 @@ class FaceRecognitionServiceTest extends TestCase
 
         Http::assertSent(function ($request) {
             $data = $request->data();
+
             return isset($data['threshold']) && $data['threshold'] === 0.3;
         });
     }
@@ -172,8 +175,8 @@ class FaceRecognitionServiceTest extends TestCase
             ], 400),
         ]);
 
-        $emb1   = [0.1, 0.2]; // taille 2 au lieu de 128
-        $emb2   = array_fill(0, 128, 0.1);
+        $emb1 = [0.1, 0.2]; // taille 2 au lieu de 128
+        $emb2 = array_fill(0, 128, 0.1);
         $result = $this->service->match($emb1, $emb2);
 
         $this->assertNull($result);
