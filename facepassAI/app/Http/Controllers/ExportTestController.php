@@ -33,6 +33,6 @@ class ExportTestController extends Controller
     /** GET /test-export-excel */
     public function excel(): Response
     {
-        return Excel::download(new TestExport(), 'test-facepass.xlsx');
+        return Excel::download(new TestExport, 'test-facepass.xlsx');
     }
 }

@@ -7,6 +7,7 @@ use App\Models\DemandeAbsence;
 use App\Models\Employe;
 use App\Models\EmployeProfile;
 use App\Models\Gestionnaire;
+use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,6 +22,7 @@ class MesDemandesAbsenceTest extends TestCase
     use RefreshDatabase;
 
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -37,9 +39,9 @@ class MesDemandesAbsenceTest extends TestCase
     {
         return DemandeAbsence::factory()->for($profile ?? $this->profile, 'employe')->create(array_merge([
             'date_debut' => '2026-06-10',
-            'date_fin'   => '2026-06-15',
-            'motif'      => 'Congés',
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'date_fin' => '2026-06-15',
+            'motif' => 'Congés',
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
         ], $attrs));
     }
 
@@ -65,7 +67,7 @@ class MesDemandesAbsenceTest extends TestCase
     public function test_page_inaccessible_au_user_sans_permission(): void
     {
         // Un user sans le rôle Employe (ni autre rôle avec view-own)
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('mes-demandes-absence.index'))
@@ -84,7 +86,7 @@ class MesDemandesAbsenceTest extends TestCase
 
         // Demande d'un autre employé
         $autreProfile = EmployeProfile::factory()->create();
-        $this->makeDemande(['motif' => "PAS A MOI"], $autreProfile);
+        $this->makeDemande(['motif' => 'PAS A MOI'], $autreProfile);
 
         $response = $this->actingAs($this->employe)
             ->get(route('mes-demandes-absence.index'));
@@ -126,8 +128,8 @@ class MesDemandesAbsenceTest extends TestCase
     public function test_demandes_triees_par_date_decroissante(): void
     {
         $ancienne = $this->makeDemande(['date_debut' => '2026-01-10', 'date_fin' => '2026-01-15']);
-        $recente  = $this->makeDemande(['date_debut' => '2026-08-10', 'date_fin' => '2026-08-15']);
-        $milieu   = $this->makeDemande(['date_debut' => '2026-04-10', 'date_fin' => '2026-04-15']);
+        $recente = $this->makeDemande(['date_debut' => '2026-08-10', 'date_fin' => '2026-08-15']);
+        $milieu = $this->makeDemande(['date_debut' => '2026-04-10', 'date_fin' => '2026-04-15']);
 
         $response = $this->actingAs($this->employe)
             ->get(route('mes-demandes-absence.index'));
@@ -216,7 +218,7 @@ class MesDemandesAbsenceTest extends TestCase
     public function test_commentaire_gestionnaire_visible_si_present(): void
     {
         $this->makeDemande([
-            'statut'                   => DemandeAbsence::STATUT_VALIDEE,
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
             'commentaire_gestionnaire' => 'Bon repos !',
         ]);
 
@@ -228,7 +230,7 @@ class MesDemandesAbsenceTest extends TestCase
     public function test_justification_refus_visible(): void
     {
         $this->makeDemande([
-            'statut'                   => DemandeAbsence::STATUT_REFUSEE,
+            'statut' => DemandeAbsence::STATUT_REFUSEE,
             'commentaire_gestionnaire' => 'Période non disponible cette semaine',
         ]);
 

@@ -25,13 +25,13 @@ class GestionnaireFactory extends Factory
         $name = $this->senegaleseName();
 
         return [
-            'name'              => $name,
-            'email'             => $this->senegaleseEmail($name),
+            'name' => $name,
+            'email' => $this->senegaleseEmail($name),
             'email_verified_at' => now(),
-            'password'          => static::$password ??= Hash::make('password'),
-            'role'              => Role::Gestionnaire,
-            'est_actif'         => true,
-            'remember_token'    => Str::random(10),
+            'password' => static::$password ??= Hash::make('password'),
+            'role' => Role::Gestionnaire,
+            'est_actif' => true,
+            'remember_token' => Str::random(10),
         ];
     }
 }

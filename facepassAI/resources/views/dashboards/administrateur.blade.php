@@ -71,8 +71,6 @@
         </div>
     </div>
 
-    {{-- Composition des comptes --}}
-    <h2 class="section-title">Composition des comptes</h2>
     {{-- Répartition par rôle --}}
     <h2 class="section-title">Répartition des comptes</h2>
     <div class="card" style="padding: 24px;">

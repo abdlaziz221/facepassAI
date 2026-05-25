@@ -20,9 +20,9 @@ return new class extends Migration
 
             // FK vers users (cascade : si on supprime le user, le profil suit)
             $table->foreignId('user_id')
-                  ->unique()                // 1 user = 1 profil employé
-                  ->constrained()
-                  ->cascadeOnDelete();
+                ->unique()                // 1 user = 1 profil employé
+                ->constrained()
+                ->cascadeOnDelete();
 
             // Identifiant métier
             $table->string('matricule', 20)->unique();

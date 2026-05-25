@@ -22,13 +22,14 @@ class RetardServiceTest extends TestCase
     use RefreshDatabase;
 
     protected JoursTravail $config;
+
     protected RetardService $service;
 
     protected function setUp(): void
     {
         parent::setUp();
         // Config par défaut : 08:00 / 12:00 / 13:00 / 17:00
-        $this->config  = JoursTravail::current();
+        $this->config = JoursTravail::current();
         $this->service = new RetardService($this->config);
     }
 
@@ -281,7 +282,7 @@ class RetardServiceTest extends TestCase
     {
         $this->config->update([
             'heure_arrivee' => '09:30',
-            'heure_depart'  => '18:00',
+            'heure_depart' => '18:00',
         ]);
         $service = new RetardService($this->config->refresh());
 

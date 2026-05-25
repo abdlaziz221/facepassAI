@@ -24,9 +24,7 @@ use Carbon\CarbonInterface;
  */
 class RetardService
 {
-    public function __construct(public readonly JoursTravail $config)
-    {
-    }
+    public function __construct(public readonly JoursTravail $config) {}
 
     /** Construit le service à partir de la configuration courante. */
     public static function fromCurrent(): self
@@ -41,12 +39,13 @@ class RetardService
     public function heureTheoriquePour(string $type): ?string
     {
         $raw = match ($type) {
-            Pointage::TYPE_ARRIVEE     => $this->config->heure_arrivee,
+            Pointage::TYPE_ARRIVEE => $this->config->heure_arrivee,
             Pointage::TYPE_DEBUT_PAUSE => $this->config->heure_debut_pause,
-            Pointage::TYPE_FIN_PAUSE   => $this->config->heure_fin_pause,
-            Pointage::TYPE_DEPART      => $this->config->heure_depart,
-            default                    => null,
+            Pointage::TYPE_FIN_PAUSE => $this->config->heure_fin_pause,
+            Pointage::TYPE_DEPART => $this->config->heure_depart,
+            default => null,
         };
+
         return $raw ? substr((string) $raw, 0, 5) : null;
     }
 
@@ -73,9 +72,10 @@ class RetardService
      */
     public function isRetard(string $type, CarbonInterface $heureReelle): bool
     {
-        if (!in_array($type, [Pointage::TYPE_ARRIVEE, Pointage::TYPE_FIN_PAUSE], true)) {
+        if (! in_array($type, [Pointage::TYPE_ARRIVEE, Pointage::TYPE_FIN_PAUSE], true)) {
             return false;
         }
+
         return $this->ecartEnMinutes($type, $heureReelle) > 0;
     }
 
@@ -85,22 +85,24 @@ class RetardService
      */
     public function isDepartAnticipe(string $type, CarbonInterface $heureReelle): bool
     {
-        if (!in_array($type, [Pointage::TYPE_DEPART, Pointage::TYPE_DEBUT_PAUSE], true)) {
+        if (! in_array($type, [Pointage::TYPE_DEPART, Pointage::TYPE_DEBUT_PAUSE], true)) {
             return false;
         }
+
         return $this->ecartEnMinutes($type, $heureReelle) < 0;
     }
 
     /**
      * Vrai si le pointage est à l'heure, dans la tolérance donnée.
      *
-     * @param int $toleranceMinutes Marge en minutes (par défaut : 0).
+     * @param  int  $toleranceMinutes  Marge en minutes (par défaut : 0).
      */
     public function isATemps(string $type, CarbonInterface $heureReelle, int $toleranceMinutes = 0): bool
     {
         if ($this->heureTheoriquePour($type) === null) {
             return true; // pas de référence = considéré à temps
         }
+
         return abs($this->ecartEnMinutes($type, $heureReelle)) <= $toleranceMinutes;
     }
 
@@ -114,13 +116,13 @@ class RetardService
         $reelle = $pointage->created_at;
 
         return [
-            'type'               => $pointage->type,
-            'heure_reelle'       => $reelle->format('H:i'),
-            'heure_theorique'    => $this->heureTheoriquePour($pointage->type),
-            'ecart_minutes'      => $this->ecartEnMinutes($pointage->type, $reelle),
-            'is_retard'          => $this->isRetard($pointage->type, $reelle),
+            'type' => $pointage->type,
+            'heure_reelle' => $reelle->format('H:i'),
+            'heure_theorique' => $this->heureTheoriquePour($pointage->type),
+            'ecart_minutes' => $this->ecartEnMinutes($pointage->type, $reelle),
+            'is_retard' => $this->isRetard($pointage->type, $reelle),
             'is_depart_anticipe' => $this->isDepartAnticipe($pointage->type, $reelle),
-            'is_a_temps'         => $this->isATemps($pointage->type, $reelle),
+            'is_a_temps' => $this->isATemps($pointage->type, $reelle),
         ];
     }
 }

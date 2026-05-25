@@ -5,6 +5,7 @@ namespace Tests\Feature\Models;
 use App\Models\EmployeProfile;
 use App\Models\Pointage;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,7 +24,7 @@ class PointageTest extends TestCase
 
     public function test_un_pointage_appartient_a_un_employe(): void
     {
-        $profile  = EmployeProfile::factory()->create();
+        $profile = EmployeProfile::factory()->create();
         $pointage = Pointage::factory()->for($profile, 'employe')->create();
 
         $this->assertInstanceOf(EmployeProfile::class, $pointage->employe);
@@ -97,7 +98,7 @@ class PointageTest extends TestCase
     {
         $profile = EmployeProfile::factory()->create();
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Pointage::factory()->for($profile, 'employe')->create(['type' => 'type_inexistant']);
     }

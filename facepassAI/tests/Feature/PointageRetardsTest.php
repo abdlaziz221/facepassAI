@@ -21,9 +21,13 @@ class PointageRetardsTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected Consultant $consultant;
+
     protected Employe $employe;
+
     protected EmployeProfile $emp1;
+
     protected EmployeProfile $emp2;
 
     protected function setUp(): void
@@ -51,6 +55,7 @@ class PointageRetardsTest extends TestCase
     {
         $p = Pointage::factory()->for($emp, 'employe')->create(['type' => $type]);
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -100,9 +105,9 @@ class PointageRetardsTest extends TestCase
         // En retard : listé
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:30:00');
         // Départ anticipé : listé
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 16:30:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 16:30:00');
         // Heures sup : pas listé
-        $this->makePointage($this->emp1, 'depart',  '2026-06-11 18:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-11 18:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.retards'));
@@ -148,7 +153,7 @@ class PointageRetardsTest extends TestCase
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.retards', [
                 'date_from' => '2026-06-08',
-                'date_to'   => '2026-06-12',
+                'date_to' => '2026-06-12',
             ]));
 
         $this->assertEquals(1, $response->viewData('pointages')->total());
@@ -157,7 +162,7 @@ class PointageRetardsTest extends TestCase
     public function test_filtre_categorie_retard_seulement(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:30:00'); // retard
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 16:30:00'); // depart anticipé
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 16:30:00'); // depart anticipé
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.retards', ['categorie' => 'retard']));
@@ -168,7 +173,7 @@ class PointageRetardsTest extends TestCase
     public function test_filtre_categorie_depart_anticipe_seulement(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:30:00'); // retard
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 16:30:00'); // depart anticipé
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 16:30:00'); // depart anticipé
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.retards', ['categorie' => 'depart_anticipe']));
@@ -186,7 +191,7 @@ class PointageRetardsTest extends TestCase
             $this->makePointage(
                 $this->emp1,
                 'arrivee',
-                '2026-06-' . str_pad($i, 2, '0', STR_PAD_LEFT) . ' 08:30:00'
+                '2026-06-'.str_pad($i, 2, '0', STR_PAD_LEFT).' 08:30:00'
             );
         }
 
@@ -231,7 +236,7 @@ class PointageRetardsTest extends TestCase
     public function test_export_csv_contient_les_anomalies(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:30:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 16:30:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 16:30:00');
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.retards.export'));

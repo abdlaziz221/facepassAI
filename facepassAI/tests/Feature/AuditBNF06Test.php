@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Models\EmployeProfile;
+use App\Models\Gestionnaire;
 use App\Models\Pointage;
 use App\Services\FaceRecognitionService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -48,14 +51,14 @@ class AuditBNF06Test extends TestCase
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(201);
 
         // Aucun fichier dans aucun sous-dossier du disque public
         $allFiles = Storage::disk('public')->allFiles();
         $this->assertEmpty($allFiles,
-            "BNF-06 violée : des fichiers ont été persistés pendant un pointage : "
-            . implode(', ', $allFiles));
+            'BNF-06 violée : des fichiers ont été persistés pendant un pointage : '
+            .implode(', ', $allFiles));
     }
 
     /**
@@ -65,7 +68,7 @@ class AuditBNF06Test extends TestCase
     public function test_l_encodage_facial_stocke_est_un_tableau_de_128_floats(): void
     {
         $embedding = array_fill(0, 128, 0.42);
-        $profile   = EmployeProfile::factory()->create([
+        $profile = EmployeProfile::factory()->create([
             'encodage_facial' => $embedding,
         ]);
 
@@ -98,7 +101,7 @@ class AuditBNF06Test extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ])->assertStatus(201);
 
         $json = $response->json();
@@ -126,13 +129,13 @@ class AuditBNF06Test extends TestCase
 
         // On capture les logs émis pendant la requête
         $loggedMessages = [];
-        \Illuminate\Support\Facades\Log::listen(function ($message) use (&$loggedMessages) {
+        Log::listen(function ($message) use (&$loggedMessages) {
             $loggedMessages[] = json_encode($message->context);
         });
 
         $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('floue.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $allLogs = implode(' ', $loggedMessages);
@@ -154,15 +157,15 @@ class AuditBNF06Test extends TestCase
      */
     public function test_le_pointage_manuel_ne_stocke_aucune_image(): void
     {
-        $profile      = EmployeProfile::factory()->create();
-        $gestionnaire = \App\Models\Gestionnaire::factory()->create();
-        $gestionnaire->assignRole(\App\Enums\Role::Gestionnaire->value);
+        $profile = EmployeProfile::factory()->create();
+        $gestionnaire = Gestionnaire::factory()->create();
+        $gestionnaire->assignRole(Role::Gestionnaire->value);
 
         $this->actingAs($gestionnaire)
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'Caméra HS — pointage manuel',
+                'type' => 'arrivee',
+                'motif' => 'Caméra HS — pointage manuel',
             ])->assertRedirect(route('pointages.manual.create'));
 
         $this->assertEmpty(Storage::disk('public')->allFiles());

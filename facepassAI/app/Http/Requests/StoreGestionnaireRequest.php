@@ -19,7 +19,7 @@ class StoreGestionnaireRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'  => ['required', 'string', 'min:2', 'max:120'],
+            'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => [
                 'required',
                 'email',
@@ -32,11 +32,11 @@ class StoreGestionnaireRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'  => 'Le nom du gestionnaire est obligatoire.',
-            'name.min'       => 'Le nom doit faire au moins 2 caractères.',
+            'name.required' => 'Le nom du gestionnaire est obligatoire.',
+            'name.min' => 'Le nom doit faire au moins 2 caractères.',
             'email.required' => "L'adresse email est obligatoire.",
-            'email.email'    => "L'adresse email n'est pas valide.",
-            'email.unique'   => 'Cette adresse email est déjà utilisée par un autre compte.',
+            'email.email' => "L'adresse email n'est pas valide.",
+            'email.unique' => 'Cette adresse email est déjà utilisée par un autre compte.',
         ];
     }
 }

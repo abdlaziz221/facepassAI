@@ -20,13 +20,13 @@ class StoreEmployeRequest extends FormRequest
     {
         return [
             // Données utilisateur (table users)
-            'name'  => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:120', Rule::unique('users', 'email')],
 
             // Données profil métier (table employes)
-            'matricule'    => ['required', 'string', 'max:20', Rule::unique('employes', 'matricule')],
-            'poste'        => ['required', 'string', 'max:100'],
-            'departement'  => ['required', 'string', 'max:100'],
+            'matricule' => ['required', 'string', 'max:20', Rule::unique('employes', 'matricule')],
+            'poste' => ['required', 'string', 'max:100'],
+            'departement' => ['required', 'string', 'max:100'],
             'salaire_brut' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'photo_faciale' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'], // chemin upload (Sprint 3)
         ];
@@ -35,7 +35,7 @@ class StoreEmployeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.unique'     => 'Cette adresse email est déjà utilisée par un autre compte.',
+            'email.unique' => 'Cette adresse email est déjà utilisée par un autre compte.',
             'matricule.unique' => 'Ce matricule est déjà attribué à un autre employé.',
             'salaire_brut.min' => 'Le salaire brut ne peut pas être négatif.',
         ];
@@ -44,11 +44,11 @@ class StoreEmployeRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name'         => 'nom complet',
-            'email'        => 'adresse email',
-            'matricule'    => 'matricule',
-            'poste'        => 'poste',
-            'departement'  => 'département',
+            'name' => 'nom complet',
+            'email' => 'adresse email',
+            'matricule' => 'matricule',
+            'poste' => 'poste',
+            'departement' => 'département',
             'salaire_brut' => 'salaire brut',
         ];
     }

@@ -23,6 +23,7 @@ class EmployeProfile extends Model
 {
     /** @use HasFactory<EmployeProfileFactory> */
     use HasFactory;
+
     use LogsActivity;
 
     protected $table = 'employes';
@@ -33,16 +34,49 @@ class EmployeProfile extends Model
         'poste',
         'departement',
         'salaire_brut',
+        'quota_conge_annuel',
+        'conges_pris',
         'photo_faciale',
         'encodage_facial',
+        'qr_token',
     ];
 
     protected function casts(): array
     {
         return [
-            'salaire_brut'    => 'decimal:2',
-            'encodage_facial' => 'array',
+            'salaire_brut'        => 'decimal:2',
+            'encodage_facial'     => 'array',
+            'quota_conge_annuel'  => 'integer',
+            'conges_pris'         => 'integer',
         ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Sprint 6+ — Solde de congés
+    // -------------------------------------------------------------------------
+
+    /**
+     * Jours de congé restants pour l'année civile courante.
+     */
+    public function getSoldeCongesAttribute(): int
+    {
+        return max(0, ($this->quota_conge_annuel ?? 24) - ($this->conges_pris ?? 0));
+    }
+
+    // -------------------------------------------------------------------------
+    // Sprint 7 — QR code pointage
+    // -------------------------------------------------------------------------
+
+    /**
+     * Retourne le qr_token existant ou en génère un nouveau (UUID v4).
+     */
+    public function getOrGenerateQrToken(): string
+    {
+        if (! $this->qr_token) {
+            $this->update(['qr_token' => (string) \Illuminate\Support\Str::uuid()]);
+        }
+
+        return $this->qr_token;
     }
 
     /**
@@ -81,7 +115,7 @@ class EmployeProfile extends Model
                 'created' => 'Création employé',
                 'updated' => 'Modification employé',
                 'deleted' => 'Suppression employé',
-                default   => $event,
+                default => $event,
             })
             ->useLogName('employes');
     }

@@ -22,6 +22,7 @@ class ExportTestSetupTest extends TestCase
     use RefreshDatabase;
 
     protected Consultant $consultant;
+
     protected Employe $employe;
 
     protected function setUp(): void

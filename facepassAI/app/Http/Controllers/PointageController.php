@@ -8,14 +8,14 @@ use App\Services\FaceRecognitionService;
 use App\Services\PointageQueryService;
 use App\Services\PointageTypeResolver;
 use App\Services\RetardService;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Contrôleur du pointage biométrique.
@@ -34,7 +34,8 @@ use Illuminate\Validation\Rule;
  */
 class PointageController extends Controller
 {
-    public const MAX_FAILED_ATTEMPTS  = 3;
+    public const MAX_FAILED_ATTEMPTS = 3;
+
     public const SESSION_FAILURES_KEY = 'pointage_failed_attempts';
 
     /** Page kiosque publique (caméra WebRTC). */
@@ -52,8 +53,9 @@ class PointageController extends Controller
         $user = $request->user();
         $profile = EmployeProfile::where('user_id', $user->id)->first();
 
-        if (!$profile) {
+        if (! $profile) {
             $pointages = Pointage::query()->whereRaw('1 = 0')->paginate(20);
+
             return view('pointer.mes-pointages', [
                 'pointages' => $pointages,
                 'profile' => null,
@@ -65,7 +67,7 @@ class PointageController extends Controller
             ->orderByDesc('created_at')
             ->paginate(20);
 
-        $retardService = \App\Services\RetardService::fromCurrent();
+        $retardService = RetardService::fromCurrent();
 
         return view('pointer.mes-pointages', compact('pointages', 'profile', 'retardService'));
     }
@@ -89,17 +91,18 @@ class PointageController extends Controller
             'date_to'    => $request->input('date_to'),
             'type'       => $request->input('type'),
             'manuel'     => $request->input('manuel'),
+            'source'     => $request->input('source'),   // Sprint 7
         ];
 
-        $sortBy  = (string) $request->input('sort', 'created_at');
+        $sortBy = (string) $request->input('sort', 'created_at');
         $sortDir = (string) $request->input('dir', 'desc');
 
         $pointages = $service->paginate($filters, $sortBy, $sortDir);
-        $counts    = $service->countsByType($filters);
+        $counts = $service->countsByType($filters);
 
         // Liste des employés pour le filtre (ceux qui ont au moins 1 pointage)
         $employeIds = Pointage::query()->select('employe_id')->distinct()->pluck('employe_id');
-        $employes   = EmployeProfile::with('user')
+        $employes = EmployeProfile::with('user')
             ->whereIn('id', $employeIds)
             ->get()
             ->sortBy(fn ($e) => $e->user->name ?? '')
@@ -136,8 +139,8 @@ class PointageController extends Controller
 
         $filters = [
             'employe_id' => $request->input('employe_id'),
-            'date_from'  => $request->input('date_from'),
-            'date_to'    => $request->input('date_to'),
+            'date_from' => $request->input('date_from'),
+            'date_to' => $request->input('date_to'),
         ];
         $categorie = $request->input('categorie'); // 'retard' | 'depart_anticipe' | null
 
@@ -147,25 +150,26 @@ class PointageController extends Controller
         $all = $queryService->query($filters)->get();
 
         $filtered = $all->filter(function ($p) use ($retardService, $categorie) {
-            $isR  = $retardService->isRetard($p->type, $p->created_at);
+            $isR = $retardService->isRetard($p->type, $p->created_at);
             $isDA = $retardService->isDepartAnticipe($p->type, $p->created_at);
 
-            if (!$isR && !$isDA) {
+            if (! $isR && ! $isDA) {
                 return false;
             }
-            if ($categorie === 'retard' && !$isR) {
+            if ($categorie === 'retard' && ! $isR) {
                 return false;
             }
-            if ($categorie === 'depart_anticipe' && !$isDA) {
+            if ($categorie === 'depart_anticipe' && ! $isDA) {
                 return false;
             }
+
             return true;
         })->values();
 
         // Pagination manuelle (puisque le filtrage est PHP-side)
         $perPage = 20;
-        $page    = max(1, (int) $request->input('page', 1));
-        $slice   = $filtered->slice(($page - 1) * $perPage, $perPage)->values();
+        $page = max(1, (int) $request->input('page', 1));
+        $slice = $filtered->slice(($page - 1) * $perPage, $perPage)->values();
 
         // Attacher l'analyse à chaque pointage pour la vue
         $slice->each(function ($p) use ($retardService) {
@@ -190,16 +194,16 @@ class PointageController extends Controller
 
         // Liste des employés ayant des pointages (filtre dropdown)
         $employeIds = Pointage::query()->select('employe_id')->distinct()->pluck('employe_id');
-        $employes   = EmployeProfile::with('user')
+        $employes = EmployeProfile::with('user')
             ->whereIn('id', $employeIds)
             ->get()
             ->sortBy(fn ($e) => $e->user->name ?? '')
             ->values();
 
         return view('pointer.retards', [
-            'pointages'    => $pointages,
-            'employes'     => $employes,
-            'filters'      => array_merge($filters, ['categorie' => $categorie]),
+            'pointages' => $pointages,
+            'employes' => $employes,
+            'filters' => array_merge($filters, ['categorie' => $categorie]),
             'countRetards' => $countRetards,
             'countDeparts' => $countDeparts,
         ]);
@@ -216,21 +220,28 @@ class PointageController extends Controller
 
         $filters = [
             'employe_id' => $request->input('employe_id'),
-            'date_from'  => $request->input('date_from'),
-            'date_to'    => $request->input('date_to'),
+            'date_from' => $request->input('date_from'),
+            'date_to' => $request->input('date_to'),
         ];
         $categorie = $request->input('categorie');
 
         $rows = $queryService->query($filters)->get()->filter(function ($p) use ($retardService, $categorie) {
-            $isR  = $retardService->isRetard($p->type, $p->created_at);
+            $isR = $retardService->isRetard($p->type, $p->created_at);
             $isDA = $retardService->isDepartAnticipe($p->type, $p->created_at);
-            if (!$isR && !$isDA) return false;
-            if ($categorie === 'retard' && !$isR) return false;
-            if ($categorie === 'depart_anticipe' && !$isDA) return false;
+            if (! $isR && ! $isDA) {
+                return false;
+            }
+            if ($categorie === 'retard' && ! $isR) {
+                return false;
+            }
+            if ($categorie === 'depart_anticipe' && ! $isDA) {
+                return false;
+            }
+
             return true;
         });
 
-        $filename = 'retards-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'retards-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($rows, $retardService) {
             $out = fopen('php://output', 'w');
@@ -238,13 +249,13 @@ class PointageController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
                 'Employé', 'Matricule', 'Date', 'Heure', 'Type',
-                'Heure théorique', 'Écart (min)', 'Catégorie',
+                'Heure théorique', 'Écart (min)', 'Catégorie', 'Source',
             ], ';');
 
             foreach ($rows as $p) {
                 $a = $retardService->analyserPointage($p);
                 fputcsv($out, [
-                    $p->employe->user->name ?? ('#' . $p->employe_id),
+                    $p->employe->user->name ?? ('#'.$p->employe_id),
                     $p->employe->matricule ?? '',
                     $p->created_at->format('d/m/Y'),
                     $a['heure_reelle'],
@@ -252,6 +263,7 @@ class PointageController extends Controller
                     $a['heure_theorique'] ?? '',
                     $a['ecart_minutes'],
                     $a['is_retard'] ? 'Retard' : 'Départ anticipé',
+                    $p->source ?? 'facial',
                 ], ';');
             }
             fclose($out);
@@ -270,7 +282,7 @@ class PointageController extends Controller
     ): JsonResponse {
         $validated = $request->validate([
             'photo' => ['required', 'image', 'max:5120'],
-            'type'  => ['required', Rule::in(Pointage::TYPES)],
+            'type' => ['required', Rule::in(Pointage::TYPES)],
         ]);
 
         // Limite 3 tentatives en session
@@ -279,26 +291,27 @@ class PointageController extends Controller
             Log::warning('Pointage : limite de tentatives atteinte', [
                 'ip' => $request->ip(), 'attempts' => $attempts,
             ]);
+
             return response()->json([
-                'success'      => false,
-                'message'      => "Trop d'échecs successifs. Veuillez contacter un gestionnaire.",
-                'attempts'     => $attempts,
+                'success' => false,
+                'message' => "Trop d'échecs successifs. Veuillez contacter un gestionnaire.",
+                'attempts' => $attempts,
                 'max_attempts' => self::MAX_FAILED_ATTEMPTS,
-                'remaining'    => 0,
+                'remaining' => 0,
             ], 429);
         }
 
         $embedding = $faceService->encode($validated['photo']);
-        if (!$embedding) {
+        if (! $embedding) {
             return $this->registerFailure($request,
-                "Aucun visage détecté sur la photo ou service de reconnaissance indisponible.",
+                'Aucun visage détecté sur la photo ou service de reconnaissance indisponible.',
                 422, 'face_not_detected');
         }
 
         $match = $this->findBestMatch($faceService, $embedding);
-        if (!$match) {
+        if (! $match) {
             return $this->registerFailure($request,
-                "Aucun employé reconnu sur cette photo.",
+                'Aucun employé reconnu sur cette photo.',
                 404, 'employe_not_recognized');
         }
 
@@ -308,8 +321,8 @@ class PointageController extends Controller
         if ($resolver->dayCompleted($profile)) {
             return response()->json([
                 'success' => false,
-                'message' => "Limite atteinte : " . ($profile->user->name ?? 'Cet employé')
-                    . " a déjà fait ses 4 pointages aujourd'hui.",
+                'message' => 'Limite atteinte : '.($profile->user->name ?? 'Cet employé')
+                    ." a déjà fait ses 4 pointages aujourd'hui.",
             ], 422);
         }
 
@@ -317,23 +330,24 @@ class PointageController extends Controller
             'employe_id' => $profile->id,
             'type'       => $validated['type'],
             'manuel'     => false,
+            'source'     => Pointage::SOURCE_FACIAL,
         ]);
 
         $request->session()->forget(self::SESSION_FAILURES_KEY);
 
         return response()->json([
-            'success'  => true,
+            'success' => true,
             'pointage' => [
-                'id'         => $pointage->id,
-                'type'       => $pointage->type,
+                'id' => $pointage->id,
+                'type' => $pointage->type,
                 'created_at' => $pointage->created_at->toIso8601String(),
             ],
             'employe' => [
-                'id'        => $profile->id,
+                'id' => $profile->id,
                 'matricule' => $profile->matricule,
-                'nom'       => $profile->user->name ?? null,
+                'nom' => $profile->user->name ?? null,
             ],
-            'distance'   => $match['distance'],
+            'distance' => $match['distance'],
             'confidence' => $match['confidence'],
         ], 201);
     }
@@ -361,11 +375,11 @@ class PointageController extends Controller
     {
         $validated = $request->validate([
             'employe_id' => ['required', 'integer', 'exists:employes,id'],
-            'type'       => ['required', Rule::in(Pointage::TYPES)],
-            'motif'      => ['required', 'string', 'min:5', 'max:500'],
+            'type' => ['required', Rule::in(Pointage::TYPES)],
+            'motif' => ['required', 'string', 'min:5', 'max:500'],
         ], [
             'motif.required' => 'Vous devez préciser un motif justifiant ce pointage manuel.',
-            'motif.min'      => 'Le motif doit faire au moins 5 caractères.',
+            'motif.min' => 'Le motif doit faire au moins 5 caractères.',
         ]);
 
         /** @var EmployeProfile $profile */
@@ -376,7 +390,7 @@ class PointageController extends Controller
             return back()
                 ->withErrors([
                     'employe_id' => $profile->user->name
-                        . ' a déjà fait ses 4 pointages aujourd\'hui.',
+                        .' a déjà fait ses 4 pointages aujourd\'hui.',
                 ])
                 ->withInput();
         }
@@ -386,21 +400,22 @@ class PointageController extends Controller
             'type'         => $validated['type'],
             'manuel'       => true,
             'motif_manuel' => $validated['motif'],
+            'source'       => Pointage::SOURCE_MANUEL,
         ]);
 
         Log::info('Pointage manuel créé', [
-            'pointage_id'     => $pointage->id,
+            'pointage_id' => $pointage->id,
             'gestionnaire_id' => $request->user()->id,
-            'employe_id'      => $profile->id,
-            'type'            => $validated['type'],
-            'motif'           => $validated['motif'],
+            'employe_id' => $profile->id,
+            'type' => $validated['type'],
+            'motif' => $validated['motif'],
         ]);
 
         return redirect()
             ->route('pointages.manual.create')
             ->with('success',
                 "Pointage manuel ({$validated['type']}) enregistré pour "
-                . ($profile->user->name ?? $profile->matricule) . '.');
+                .($profile->user->name ?? $profile->matricule).'.');
     }
 
     // ============================================================
@@ -411,22 +426,22 @@ class PointageController extends Controller
     {
         $newCount = (int) $request->session()->increment(self::SESSION_FAILURES_KEY);
 
-        Log::warning("Pointage : échec de reconnaissance (tentative {$newCount}/" . self::MAX_FAILED_ATTEMPTS . ')', [
+        Log::warning("Pointage : échec de reconnaissance (tentative {$newCount}/".self::MAX_FAILED_ATTEMPTS.')', [
             'reason' => $reason, 'ip' => $request->ip(),
             'user_agent' => $request->userAgent(), 'attempts' => $newCount,
         ]);
 
         $remaining = max(0, self::MAX_FAILED_ATTEMPTS - $newCount);
         $finalMessage = $remaining > 0
-            ? "{$message} (tentative {$newCount}/" . self::MAX_FAILED_ATTEMPTS . ", il reste {$remaining} essai" . ($remaining > 1 ? 's' : '') . ')'
+            ? "{$message} (tentative {$newCount}/".self::MAX_FAILED_ATTEMPTS.", il reste {$remaining} essai".($remaining > 1 ? 's' : '').')'
             : "{$message} Vous avez atteint le maximum de tentatives.";
 
         return response()->json([
-            'success'      => false,
-            'message'      => $finalMessage,
-            'attempts'     => $newCount,
+            'success' => false,
+            'message' => $finalMessage,
+            'attempts' => $newCount,
             'max_attempts' => self::MAX_FAILED_ATTEMPTS,
-            'remaining'    => $remaining,
+            'remaining' => $remaining,
         ], $status);
     }
 
@@ -435,7 +450,7 @@ class PointageController extends Controller
      */
     protected function findBestMatch(FaceRecognitionService $faceService, array $embedding): ?array
     {
-        $bestMatch    = null;
+        $bestMatch = null;
         $bestDistance = PHP_FLOAT_MAX;
 
         $candidates = EmployeProfile::query()
@@ -445,21 +460,108 @@ class PointageController extends Controller
 
         foreach ($candidates as $profile) {
             $reference = $profile->encodage_facial;
-            if (!is_array($reference) || count($reference) !== 128) continue;
+            if (! is_array($reference) || count($reference) !== 128) {
+                continue;
+            }
 
             $result = $faceService->match($embedding, $reference);
-            if (!$result || !($result['match'] ?? false)) continue;
+            if (! $result || ! ($result['match'] ?? false)) {
+                continue;
+            }
 
             if ($result['distance'] < $bestDistance) {
                 $bestDistance = $result['distance'];
-                $bestMatch    = [
-                    'profile'    => $profile,
-                    'distance'   => $result['distance'],
+                $bestMatch = [
+                    'profile' => $profile,
+                    'distance' => $result['distance'],
                     'confidence' => $result['confidence'],
                 ];
             }
         }
 
         return $bestMatch;
+    }
+
+    // ─── Sprint 7 — Pointage par QR code ──────────────────────────────────────
+
+    /**
+     * Page kiosque QR : affiche le formulaire de scan QR.
+     * L'employé présente son QR code à la caméra ou une deuxième personne scanne.
+     */
+    public function qrCreate(): \Illuminate\Contracts\View\View
+    {
+        return view('pointer.qr');
+    }
+
+    /**
+     * Traitement du QR code scanné.
+     * POST /pointages/qr  { token: UUID }
+     *
+     * Retourne JSON { ok, message } ou { error }.
+     * Le kiosque reste public (même rate limit que /pointages).
+     */
+    public function qrStore(Request $request): JsonResponse
+    {
+        $request->validate([
+            'token' => ['required', 'uuid'],
+        ]);
+
+        $profile = EmployeProfile::where('qr_token', $request->input('token'))->first();
+
+        if (! $profile) {
+            return response()->json(['error' => 'QR code invalide ou inconnu.'], 404);
+        }
+
+        // Résoudre automatiquement le type (arrivée / départ)
+        $resolver = new PointageTypeResolver;
+        $type = $resolver->nextExpectedType($profile);
+
+        if ($type === null) {
+            return response()->json([
+                'error' => 'Limite de pointages atteinte pour aujourd\'hui.',
+            ], 422);
+        }
+
+        // QR code = backup biométrique → marqué manuel=true (à vérifier par le gestionnaire)
+        $pointage = Pointage::create([
+            'employe_id'   => $profile->id,
+            'type'         => $type,
+            'manuel'       => true,
+            'motif_manuel' => 'Backup QR code — à vérifier',
+            'source'       => Pointage::SOURCE_QR_CODE,
+        ]);
+
+        Log::info('Pointage QR enregistré', [
+            'employe_id' => $profile->id,
+            'type'       => $type,
+            'pointage_id' => $pointage->id,
+        ]);
+
+        $label = $type === Pointage::TYPE_ARRIVEE ? 'Arrivée' : 'Départ';
+
+        return response()->json([
+            'ok'      => true,
+            'message' => "{$label} enregistrée pour {$profile->user->name}",
+            'type'    => $type,
+            'heure'   => now()->format('H:i'),
+        ]);
+    }
+
+    /**
+     * Génère et affiche le QR code personnel d'un employé connecté.
+     * GET /mon-qr
+     */
+    public function monQr(Request $request): \Illuminate\Contracts\View\View
+    {
+        $user = $request->user();
+        $profile = EmployeProfile::where('user_id', $user->id)->firstOrFail();
+
+        $token = $profile->getOrGenerateQrToken();
+        $qrUrl = route('pointages.qr.store'); // L'URL du endpoint POST
+
+        // La payload scannée contiendra juste le token
+        $qrData = url('/pointer/qr?token=' . $token);
+
+        return view('pointer.mon-qr', compact('profile', 'qrData', 'token'));
     }
 }

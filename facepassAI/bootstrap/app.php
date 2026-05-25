@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CheckAccountActive;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TwoFactorMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         */
         $middleware->web(append: [
             CheckAccountActive::class,
+            SecurityHeaders::class,
         ]);
 
         /*
@@ -37,9 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
         |   ->middleware('role_or_permission:gestionnaire|absences.validate')
         */
         $middleware->alias([
-            'role'               => RoleMiddleware::class,
-            'permission'         => PermissionMiddleware::class,
+            'role'             => RoleMiddleware::class,
+            'permission'       => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            '2fa'              => TwoFactorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

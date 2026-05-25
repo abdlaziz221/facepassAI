@@ -19,6 +19,7 @@ class MonSalairePdfTest extends TestCase
     use RefreshDatabase;
 
     protected Employe $employe;
+
     protected EmployeProfile $profile;
 
     protected function setUp(): void
@@ -30,9 +31,9 @@ class MonSalairePdfTest extends TestCase
         $this->employe->assignRole(Role::Employe->value);
 
         $this->profile = EmployeProfile::factory()->create([
-            'user_id'      => $this->employe->id,
+            'user_id' => $this->employe->id,
             'salaire_brut' => 440000,
-            'matricule'    => 'EMP-001',
+            'matricule' => 'EMP-001',
         ]);
     }
 
@@ -88,11 +89,11 @@ class MonSalairePdfTest extends TestCase
         $salaire = $payroll->calculerSalaireMensuel($this->profile, 2026, 6);
 
         $rendered = view('pdf.salaire', [
-            'profile'    => $this->profile->load('user'),
-            'salaire'    => $salaire,
+            'profile' => $this->profile->load('user'),
+            'salaire' => $salaire,
             'manquantes' => [],
-            'year'       => 2026,
-            'month'      => 6,
+            'year' => 2026,
+            'month' => 6,
         ])->render();
 
         $this->assertStringContainsString('Aïssatou Sow', $rendered);
@@ -106,11 +107,11 @@ class MonSalairePdfTest extends TestCase
         $salaire = $payroll->calculerSalaireMensuel($this->profile, 2026, 6);
 
         $rendered = view('pdf.salaire', [
-            'profile'    => $this->profile->load('user'),
-            'salaire'    => $salaire,
+            'profile' => $this->profile->load('user'),
+            'salaire' => $salaire,
             'manquantes' => [],
-            'year'       => 2026,
-            'month'      => 6,
+            'year' => 2026,
+            'month' => 6,
         ])->render();
 
         $this->assertStringContainsString('F CFA', $rendered);
@@ -189,11 +190,11 @@ class MonSalairePdfTest extends TestCase
     public function test_pdf_html_affiche_alerte_si_donnees_manquantes(): void
     {
         $rendered = view('pdf.salaire', [
-            'profile'    => $this->profile->load('user'),
-            'salaire'    => ['brut' => 0, 'deductions' => ['retards' => ['minutes' => 0, 'montant' => 0], 'departs_anticipes' => ['minutes' => 0, 'montant' => 0], 'absences' => ['jours' => 0, 'jours_detail' => [], 'montant' => 0], 'total' => 0, 'meta' => ['jours_ouvrables_mois' => 22, 'heures_par_jour' => 8, 'heures_mois' => 176, 'tarif_horaire' => 0, 'tarif_minute' => 0, 'tarif_journalier' => 0]], 'net' => 0],
+            'profile' => $this->profile->load('user'),
+            'salaire' => ['brut' => 0, 'deductions' => ['retards' => ['minutes' => 0, 'montant' => 0], 'departs_anticipes' => ['minutes' => 0, 'montant' => 0], 'absences' => ['jours' => 0, 'jours_detail' => [], 'montant' => 0], 'total' => 0, 'meta' => ['jours_ouvrables_mois' => 22, 'heures_par_jour' => 8, 'heures_mois' => 176, 'tarif_horaire' => 0, 'tarif_minute' => 0, 'tarif_journalier' => 0]], 'net' => 0],
             'manquantes' => ['salaire_brut'],
-            'year'       => 2026,
-            'month'      => 6,
+            'year' => 2026,
+            'month' => 6,
         ])->render();
 
         $this->assertStringContainsString('Données incomplètes', $rendered);

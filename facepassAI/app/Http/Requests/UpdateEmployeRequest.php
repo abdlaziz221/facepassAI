@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\EmployeProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,12 +19,12 @@ class UpdateEmployeRequest extends FormRequest
 
     public function rules(): array
     {
-        /** @var \App\Models\EmployeProfile $profile */
+        /** @var EmployeProfile $profile */
         $profile = $this->route('profile');
-        $userId  = $profile->user_id;
+        $userId = $profile->user_id;
 
         return [
-            'name'  => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120'],
             'email' => [
                 'required', 'string', 'email', 'max:120',
                 Rule::unique('users', 'email')->ignore($userId),
@@ -33,8 +34,8 @@ class UpdateEmployeRequest extends FormRequest
                 'required', 'string', 'max:20',
                 Rule::unique('employes', 'matricule')->ignore($profile->id),
             ],
-            'poste'        => ['required', 'string', 'max:100'],
-            'departement'  => ['required', 'string', 'max:100'],
+            'poste' => ['required', 'string', 'max:100'],
+            'departement' => ['required', 'string', 'max:100'],
             'salaire_brut' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'photo_faciale' => ['nullable', 'string', 'max:255'],
         ];
@@ -43,7 +44,7 @@ class UpdateEmployeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.unique'     => 'Cette adresse email est déjà utilisée par un autre compte.',
+            'email.unique' => 'Cette adresse email est déjà utilisée par un autre compte.',
             'matricule.unique' => 'Ce matricule est déjà attribué à un autre employé.',
             'salaire_brut.min' => 'Le salaire brut ne peut pas être négatif.',
         ];
@@ -52,11 +53,11 @@ class UpdateEmployeRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name'         => 'nom complet',
-            'email'        => 'adresse email',
-            'matricule'    => 'matricule',
-            'poste'        => 'poste',
-            'departement'  => 'département',
+            'name' => 'nom complet',
+            'email' => 'adresse email',
+            'matricule' => 'matricule',
+            'poste' => 'poste',
+            'departement' => 'département',
             'salaire_brut' => 'salaire brut',
         ];
     }

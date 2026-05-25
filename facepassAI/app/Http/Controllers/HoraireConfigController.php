@@ -20,14 +20,14 @@ class HoraireConfigController extends Controller
     public function edit(): View
     {
         return view('admin.horaires.edit', [
-            'config'         => JoursTravail::current(),
+            'config' => JoursTravail::current(),
             'pointagesCount' => Pointage::count(),
         ]);
     }
 
     public function update(UpdateHoraireRequest $request): RedirectResponse
     {
-        $validated      = $request->validated();
+        $validated = $request->validated();
         $pointagesCount = Pointage::count();
 
         $config = JoursTravail::current();
@@ -37,18 +37,18 @@ class HoraireConfigController extends Controller
         ]);
 
         $config->update([
-            'jours_ouvrables'   => $validated['jours_ouvrables'],
-            'heure_arrivee'     => $validated['heure_arrivee'],
+            'jours_ouvrables' => $validated['jours_ouvrables'],
+            'heure_arrivee' => $validated['heure_arrivee'],
             'heure_debut_pause' => $validated['heure_debut_pause'],
-            'heure_fin_pause'   => $validated['heure_fin_pause'],
-            'heure_depart'      => $validated['heure_depart'],
+            'heure_fin_pause' => $validated['heure_fin_pause'],
+            'heure_depart' => $validated['heure_depart'],
         ]);
 
         Log::info('Configuration des horaires mise à jour', [
-            'admin_id'                 => $request->user()->id,
-            'pointages_preexistants'   => $pointagesCount,
-            'anciennes_valeurs'        => $oldValues,
-            'nouvelles_valeurs'        => $config->fresh()->only(array_keys($oldValues)),
+            'admin_id' => $request->user()->id,
+            'pointages_preexistants' => $pointagesCount,
+            'anciennes_valeurs' => $oldValues,
+            'nouvelles_valeurs' => $config->fresh()->only(array_keys($oldValues)),
         ]);
 
         $successMessage = 'Configuration des horaires enregistrée avec succès.';

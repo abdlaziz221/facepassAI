@@ -43,29 +43,29 @@ class EmployeService
 
             // 1. Créer l'utilisateur (STI Employe → role=employe)
             $user = Employe::create([
-                'name'      => $data['name'],
-                'email'     => $data['email'],
-                'password'  => Hash::make($password),
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($password),
                 'est_actif' => true,
             ]);
             $user->assignRole(Role::Employe->value);
 
             // 2. Photo + encodage facial
             $photoPath = null;
-            $encodage  = null;
+            $encodage = null;
             if ($photo) {
                 $photoPath = $photo->store('photos', 'public');
-                $encodage  = $this->encodePhoto($photo, $data['email'], $data['matricule']);
+                $encodage = $this->encodePhoto($photo, $data['email'], $data['matricule']);
             }
 
             // 3. Créer le profil métier
             $profile = EmployeProfile::create([
-                'user_id'         => $user->id,
-                'matricule'       => $data['matricule'],
-                'poste'           => $data['poste'],
-                'departement'     => $data['departement'],
-                'salaire_brut'    => $data['salaire_brut'],
-                'photo_faciale'   => $photoPath,
+                'user_id' => $user->id,
+                'matricule' => $data['matricule'],
+                'poste' => $data['poste'],
+                'departement' => $data['departement'],
+                'salaire_brut' => $data['salaire_brut'],
+                'photo_faciale' => $photoPath,
                 'encodage_facial' => $encodage,  // tableau brut, le cast s'en occupe
             ]);
 
@@ -87,13 +87,13 @@ class EmployeService
         return DB::transaction(function () use ($profile, $data, $photo) {
             // 1. Mettre à jour l'utilisateur
             $profile->user->update([
-                'name'  => $data['name'],
+                'name' => $data['name'],
                 'email' => $data['email'],
             ]);
 
             // 2. Gérer la nouvelle photo si fournie
             $photoPath = $profile->photo_faciale;
-            $encodage  = $profile->encodage_facial; // déjà un array grâce au cast
+            $encodage = $profile->encodage_facial; // déjà un array grâce au cast
 
             if ($photo) {
                 if ($photoPath && Storage::disk('public')->exists($photoPath)) {
@@ -109,11 +109,11 @@ class EmployeService
 
             // 3. Mettre à jour le profil
             $profile->update([
-                'matricule'       => $data['matricule'],
-                'poste'           => $data['poste'],
-                'departement'     => $data['departement'],
-                'salaire_brut'    => $data['salaire_brut'],
-                'photo_faciale'   => $photoPath,
+                'matricule' => $data['matricule'],
+                'poste' => $data['poste'],
+                'departement' => $data['departement'],
+                'salaire_brut' => $data['salaire_brut'],
+                'photo_faciale' => $photoPath,
                 'encodage_facial' => $encodage,
             ]);
 
@@ -141,19 +141,21 @@ class EmployeService
     {
         try {
             $encodage = $this->faceService->encode($photo);
-            if (!$encodage) {
+            if (! $encodage) {
                 Log::warning('Encodage facial non disponible', [
-                    'email'     => $email,
+                    'email' => $email,
                     'matricule' => $matricule,
                 ]);
             }
+
             return $encodage;
         } catch (\Throwable $e) {
             Log::error("Erreur microservice lors de l'encodage", [
-                'error'     => $e->getMessage(),
-                'email'     => $email,
+                'error' => $e->getMessage(),
+                'email' => $email,
                 'matricule' => $matricule,
             ]);
+
             return null;
         }
     }

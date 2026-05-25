@@ -80,5 +80,16 @@
                 <div class="subtitle">Anomalies + export CSV</div>
             </div>
         </a>
+        <a href="{{ route('calendrier-absences.index') }}" class="quick-action">
+            <span class="icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+            </span>
+            <div>
+                <div class="title">Calendrier des absences</div>
+                <div class="subtitle">Vue mensuelle FullCalendar</div>
+            </div>
+        </a>
     </div>
 </x-app-layout>

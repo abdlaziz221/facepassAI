@@ -36,11 +36,11 @@ class EmployeServiceTest extends TestCase
         $service = app(EmployeService::class);
 
         $profile = $service->createEmploye([
-            'name'         => 'Aïssatou Diop',
-            'email'        => 'aissatou@exemple.com',
-            'matricule'    => 'EMP-001',
-            'poste'        => 'Développeuse',
-            'departement'  => 'Informatique',
+            'name' => 'Aïssatou Diop',
+            'email' => 'aissatou@exemple.com',
+            'matricule' => 'EMP-001',
+            'poste' => 'Développeuse',
+            'departement' => 'Informatique',
             'salaire_brut' => 500000,
         ], null);
 
@@ -57,14 +57,14 @@ class EmployeServiceTest extends TestCase
         });
 
         $service = app(EmployeService::class);
-        $photo   = UploadedFile::fake()->image('selfie.jpg');
+        $photo = UploadedFile::fake()->image('selfie.jpg');
 
         $profile = $service->createEmploye([
-            'name'         => 'Mamadou Sow',
-            'email'        => 'mamadou@exemple.com',
-            'matricule'    => 'EMP-002',
-            'poste'        => 'Comptable',
-            'departement'  => 'Finance',
+            'name' => 'Mamadou Sow',
+            'email' => 'mamadou@exemple.com',
+            'matricule' => 'EMP-002',
+            'poste' => 'Comptable',
+            'departement' => 'Finance',
             'salaire_brut' => 600000,
         ], $photo);
 
@@ -86,14 +86,14 @@ class EmployeServiceTest extends TestCase
         });
 
         $service = app(EmployeService::class);
-        $photo   = UploadedFile::fake()->image('floue.jpg');
+        $photo = UploadedFile::fake()->image('floue.jpg');
 
         $profile = $service->createEmploye([
-            'name'         => 'Fatou Ndiaye',
-            'email'        => 'fatou@exemple.com',
-            'matricule'    => 'EMP-003',
-            'poste'        => 'Designer',
-            'departement'  => 'Marketing',
+            'name' => 'Fatou Ndiaye',
+            'email' => 'fatou@exemple.com',
+            'matricule' => 'EMP-003',
+            'poste' => 'Designer',
+            'departement' => 'Marketing',
             'salaire_brut' => 450000,
         ], $photo);
 
@@ -117,15 +117,15 @@ class EmployeServiceTest extends TestCase
             $mock->shouldReceive('encode')->once()->andReturn($newEmbedding);
         });
 
-        $service  = app(EmployeService::class);
+        $service = app(EmployeService::class);
         $newPhoto = UploadedFile::fake()->image('nouvelle.jpg');
 
         $service->updateEmploye($profile, [
-            'name'         => $profile->user->name,
-            'email'        => $profile->user->email,
-            'matricule'    => $profile->matricule,
-            'poste'        => $profile->poste,
-            'departement'  => $profile->departement,
+            'name' => $profile->user->name,
+            'email' => $profile->user->email,
+            'matricule' => $profile->matricule,
+            'poste' => $profile->poste,
+            'departement' => $profile->departement,
             'salaire_brut' => $profile->salaire_brut,
         ], $newPhoto);
 
@@ -151,11 +151,11 @@ class EmployeServiceTest extends TestCase
         $service = app(EmployeService::class);
 
         $service->updateEmploye($profile, [
-            'name'         => $profile->user->name,
-            'email'        => $profile->user->email,
-            'matricule'    => $profile->matricule,
-            'poste'        => 'Nouveau poste',
-            'departement'  => $profile->departement,
+            'name' => $profile->user->name,
+            'email' => $profile->user->email,
+            'matricule' => $profile->matricule,
+            'poste' => 'Nouveau poste',
+            'departement' => $profile->departement,
             'salaire_brut' => $profile->salaire_brut,
         ], null);
 

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\DemandeAbsence;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -14,8 +15,12 @@ use Illuminate\Notifications\Notification;
  * Canaux :
  *   - database : stockée en BD pour la cloche 🔔 dans le header
  *   - mail     : email avec template Laravel par défaut
+ *
+ * Implémente ShouldQueue : l'envoi d'email se fait en arrière-plan
+ * via le worker de queue (php artisan queue:work) — la requête HTTP
+ * n'est plus bloquée par l'SMTP.
  */
-class NouvelleDemandeAbsenceNotification extends Notification
+class NouvelleDemandeAbsenceNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -38,13 +43,13 @@ class NouvelleDemandeAbsenceNotification extends Notification
         $this->demande->loadMissing('employe.user');
 
         return [
-            'demande_id'  => $this->demande->id,
-            'employe_id'  => $this->demande->employe_id,
+            'demande_id' => $this->demande->id,
+            'employe_id' => $this->demande->employe_id,
             'employe_nom' => $this->demande->employe->user->name ?? 'Inconnu',
-            'date_debut'  => $this->demande->date_debut->toDateString(),
-            'date_fin'    => $this->demande->date_fin->toDateString(),
-            'motif'       => $this->demande->motif,
-            'message'     => sprintf(
+            'date_debut' => $this->demande->date_debut->toDateString(),
+            'date_fin' => $this->demande->date_fin->toDateString(),
+            'motif' => $this->demande->motif,
+            'message' => sprintf(
                 "%s a déposé une demande d'absence du %s au %s.",
                 $this->demande->employe->user->name ?? 'Un employé',
                 $this->demande->date_debut->format('d/m/Y'),
@@ -61,8 +66,8 @@ class NouvelleDemandeAbsenceNotification extends Notification
         $this->demande->loadMissing('employe.user');
 
         $nomEmploye = $this->demande->employe->user->name ?? 'Un employé';
-        $debut      = $this->demande->date_debut->format('d/m/Y');
-        $fin        = $this->demande->date_fin->format('d/m/Y');
+        $debut = $this->demande->date_debut->format('d/m/Y');
+        $fin = $this->demande->date_fin->format('d/m/Y');
 
         return (new MailMessage)
             ->subject("Nouvelle demande d'absence — {$nomEmploye}")

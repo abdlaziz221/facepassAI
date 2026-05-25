@@ -54,12 +54,12 @@
         </div>
         <div class="card card-stat">
             <div class="label">Solde congés</div>
-            <div class="value">{{ $employeKpi['solde_conges'] ?? 30 }}<span style="font-size: 18px; color: #6b7280;">j</span></div>
+            <div class="value">{{ $employeKpi['solde_conges'] ?? 24 }}<span style="font-size: 18px; color: #6b7280;">j</span></div>
             <div class="delta" style="color: #6b7280;">
                 @if (($employeKpi['jours_pris'] ?? 0) > 0)
-                    sur 30 ({{ $employeKpi['jours_pris'] }} pris)
+                    {{ $employeKpi['jours_pris'] }} j pris cette année
                 @else
-                    restants
+                    restants sur {{ $employeKpi['quota'] ?? 24 }} j
                 @endif
             </div>
         </div>
@@ -109,6 +109,18 @@
             <div>
                 <div class="title">Mon salaire</div>
                 <div class="subtitle">Voir le récapitulatif mensuel</div>
+            </div>
+        </a>
+        <a href="{{ route('pointages.mon-qr') }}" class="quick-action">
+            <span class="icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 18.75h.75v.75h-.75v-.75zM18.75 13.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75zM18.75 18.75h.75v.75h-.75v-.75z"/>
+                </svg>
+            </span>
+            <div>
+                <div class="title">Mon QR code</div>
+                <div class="subtitle">Pointer sans caméra faciale</div>
             </div>
         </a>
         <a href="{{ route('profile.edit') }}" class="quick-action">

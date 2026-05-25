@@ -35,6 +35,7 @@ class StoreDemandeAbsenceTest extends TestCase
         $employe = Employe::factory()->create();
         $employe->assignRole(Role::Employe->value);
         EmployeProfile::factory()->create(['user_id' => $employe->id]);
+
         return $employe;
     }
 
@@ -43,8 +44,8 @@ class StoreDemandeAbsenceTest extends TestCase
     {
         return array_merge([
             'date_debut' => now()->addDays(5)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(10)->format('Y-m-d'),
-            'motif'      => 'Congé annuel pour vacances familiales',
+            'date_fin' => now()->addDays(10)->format('Y-m-d'),
+            'motif' => 'Congé annuel pour vacances familiales',
         ], $overrides);
     }
 
@@ -140,7 +141,7 @@ class StoreDemandeAbsenceTest extends TestCase
         $this->actingAs($employe)
             ->post('/demandes-absence', $this->validPayload([
                 'date_debut' => now()->addDays(10)->format('Y-m-d'),
-                'date_fin'   => now()->addDays(5)->format('Y-m-d'),
+                'date_fin' => now()->addDays(5)->format('Y-m-d'),
             ]))
             ->assertSessionHasErrors('date_fin');
     }
@@ -148,12 +149,12 @@ class StoreDemandeAbsenceTest extends TestCase
     public function test_date_fin_egale_a_date_debut_est_acceptee(): void
     {
         $employe = $this->makeEmployeWithProfile();
-        $date    = now()->addDays(5)->format('Y-m-d');
+        $date = now()->addDays(5)->format('Y-m-d');
 
         $this->actingAs($employe)
             ->post('/demandes-absence', $this->validPayload([
                 'date_debut' => $date,
-                'date_fin'   => $date,
+                'date_fin' => $date,
             ]))
             ->assertSessionHasNoErrors();
     }
@@ -205,8 +206,8 @@ class StoreDemandeAbsenceTest extends TestCase
 
         $this->assertDatabaseHas('demandes_absence', [
             'employe_id' => $profile->id,
-            'motif'      => 'Congé de mariage de mon frère',
-            'statut'     => 'en_attente',
+            'motif' => 'Congé de mariage de mon frère',
+            'statut' => 'en_attente',
         ]);
     }
 

@@ -4,7 +4,6 @@ namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -18,7 +17,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * Démontre : entêtes, données, titre d'onglet, mise en forme de l'entête,
  * largeur auto des colonnes.
  */
-class TestExport implements FromArray, WithHeadings, WithStyles, WithTitle, ShouldAutoSize
+class TestExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles, WithTitle
 {
     /** @return array<int, array<int, mixed>> */
     public function array(): array
@@ -50,12 +49,12 @@ class TestExport implements FromArray, WithHeadings, WithStyles, WithTitle, Shou
             // Ligne d'entêtes : fond indigo + texte blanc gras
             1 => [
                 'font' => [
-                    'bold'  => true,
+                    'bold' => true,
                     'color' => ['rgb' => 'FFFFFF'],
-                    'size'  => 11,
+                    'size' => 11,
                 ],
                 'fill' => [
-                    'fillType'   => Fill::FILL_SOLID,
+                    'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => '6366F1'],
                 ],
             ],

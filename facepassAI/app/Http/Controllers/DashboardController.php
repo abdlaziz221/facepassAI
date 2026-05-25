@@ -11,7 +11,6 @@ use App\Services\DashboardKpiService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Aiguille l'utilisateur vers son dashboard selon son rôle (Sprint 1, US-016).
@@ -31,18 +30,18 @@ class DashboardController extends Controller
 
         // KPIs globaux (composition des comptes)
         $stats = [
-            'total_users'   => User::count(),
-            'admins'        => User::where('role', Role::Administrateur)->count(),
+            'total_users' => User::count(),
+            'admins' => User::where('role', Role::Administrateur)->count(),
             'gestionnaires' => User::where('role', Role::Gestionnaire)->count(),
-            'consultants'   => User::where('role', Role::Consultant)->count(),
-            'employes'      => User::where('role', Role::Employe)->count(),
+            'consultants' => User::where('role', Role::Consultant)->count(),
+            'employes' => User::where('role', Role::Employe)->count(),
         ];
 
         // Sprint 6 cartes 10/11/12 — KPI métier + charts + alertes
         $kpiService = DashboardKpiService::fromCurrent();
-        $kpi    = $kpiService->kpiCards();
+        $kpi = $kpiService->kpiCards();
         $charts = [
-            'presences30'     => $kpiService->presencesParJour(30),
+            'presences30' => $kpiService->presencesParJour(30),
             'statutsAbsences' => $kpiService->repartitionStatutsAbsences(),
         ];
         $alertes = $kpiService->alertes();
@@ -57,9 +56,9 @@ class DashboardController extends Controller
 
         return match ($role) {
             Role::Administrateur => view('dashboards.administrateur', $payload),
-            Role::Gestionnaire   => view('dashboards.gestionnaire',   $payload),
-            Role::Consultant     => view('dashboards.consultant',     $payload),
-            default              => view('dashboards.employe',        $payload),
+            Role::Gestionnaire => view('dashboards.gestionnaire', $payload),
+            Role::Consultant => view('dashboards.consultant', $payload),
+            default => view('dashboards.employe', $payload),
         };
     }
 
@@ -77,21 +76,21 @@ class DashboardController extends Controller
         $profile = EmployeProfile::where('user_id', $user->id)->first();
 
         $default = [
-            'statut'             => 'absent',
-            'statut_label'       => 'Pas pointé',
-            'statut_detail'      => null,
-            'heures_mois'        => 0,
+            'statut' => 'absent',
+            'statut_label' => 'Pas pointé',
+            'statut_detail' => null,
+            'heures_mois' => 0,
             'jours_pointes_mois' => 0,
-            'absences_validees'  => 0,
-            'solde_conges'       => 30,
-            'jours_pris'         => 0,
+            'absences_validees' => 0,
+            'solde_conges' => 24,
+            'jours_pris' => 0,
         ];
 
-        if (!$profile) {
+        if (! $profile) {
             return $default;
         }
 
-        $today        = Carbon::today();
+        $today = Carbon::today();
         $startOfMonth = Carbon::today()->startOfMonth();
 
         // --- Statut du jour
@@ -100,22 +99,22 @@ class DashboardController extends Controller
             ->orderBy('created_at')
             ->get();
 
-        $statut       = 'absent';
-        $statutLabel  = 'Pas pointé';
+        $statut = 'absent';
+        $statutLabel = 'Pas pointé';
         $statutDetail = null;
 
         if ($todayPointages->isNotEmpty()) {
             $depart = $todayPointages->firstWhere('type', Pointage::TYPE_DEPART);
             if ($depart) {
-                $statut       = 'sorti';
-                $statutLabel  = 'Journée terminée';
-                $statutDetail = 'Parti à ' . $depart->created_at->format('H:i');
+                $statut = 'sorti';
+                $statutLabel = 'Journée terminée';
+                $statutDetail = 'Parti à '.$depart->created_at->format('H:i');
             } else {
                 $arrivee = $todayPointages->firstWhere('type', Pointage::TYPE_ARRIVEE);
-                $statut  = 'present';
+                $statut = 'present';
                 $statutLabel = 'Présent';
                 if ($arrivee) {
-                    $statutDetail = 'Pointage à ' . $arrivee->created_at->format('H:i');
+                    $statutDetail = 'Pointage à '.$arrivee->created_at->format('H:i');
                 }
             }
         }
@@ -136,23 +135,21 @@ class DashboardController extends Controller
             ->whereYear('created_at', Carbon::now()->year)
             ->count();
 
-        // --- Solde de congés (simplifié : 30 j/an - jours pris)
-        $joursPris = DemandeAbsence::where('employe_id', $profile->id)
-            ->where('statut', DemandeAbsence::STATUT_VALIDEE)
-            ->whereYear('date_debut', Carbon::now()->year)
-            ->get()
-            ->sum(fn ($d) => $d->date_debut->diffInDays($d->date_fin) + 1);
-        $soldeConges = max(0, 30 - $joursPris);
+        // --- Solde de congés (depuis quota_conge_annuel/conges_pris en BDD)
+        $quota     = $profile->quota_conge_annuel ?? 24;
+        $joursPris = $profile->conges_pris ?? 0;
+        $soldeConges = max(0, $quota - $joursPris);
 
         return [
-            'statut'             => $statut,
-            'statut_label'       => $statutLabel,
-            'statut_detail'      => $statutDetail,
-            'heures_mois'        => $heuresMois,
+            'statut' => $statut,
+            'statut_label' => $statutLabel,
+            'statut_detail' => $statutDetail,
+            'heures_mois' => $heuresMois,
             'jours_pointes_mois' => (int) $joursPointesMois,
-            'absences_validees'  => $absencesValidees,
-            'solde_conges'       => $soldeConges,
-            'jours_pris'         => $joursPris,
+            'absences_validees' => $absencesValidees,
+            'solde_conges' => $soldeConges,
+            'jours_pris' => $joursPris,
+            'quota' => $quota,
         ];
     }
 }

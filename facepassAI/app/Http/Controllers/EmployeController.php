@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\EmployeProfile;
-use App\Services\EmployeService;
 use App\Http\Requests\StoreEmployeRequest;
 use App\Http\Requests\UpdateEmployeRequest;
+use App\Models\EmployeProfile;
+use App\Models\Pointage;
+use App\Services\EmployeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,10 +38,10 @@ class EmployeController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('matricule', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($qu) use ($search) {
-                      $qu->where('name', 'like', "%{$search}%")
-                         ->orWhere('email', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($qu) use ($search) {
+                        $qu->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -76,6 +77,7 @@ class EmployeController extends Controller
         $this->authorize('view', $profile);
 
         $profile->load('user');
+
         return view('employes.show', compact('profile'));
     }
 
@@ -84,6 +86,7 @@ class EmployeController extends Controller
         $this->authorize('update', $profile);
 
         $profile->load('user');
+
         return view('employes.edit', compact('profile'));
     }
 
@@ -109,7 +112,7 @@ class EmployeController extends Controller
         $name = $profile->user->name;
 
         // Tâche 8 : Vérification des pointages actifs
-        $pointagesActifs = \App\Models\Pointage::where('employe_id', $profile->id)
+        $pointagesActifs = Pointage::where('employe_id', $profile->id)
             ->whereDate('created_at', today())
             ->exists();
 

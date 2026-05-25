@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,9 +29,9 @@ class LogController extends Controller
             ->paginate(30)
             ->withQueryString();
 
-        $causers   = \App\Models\User::orderBy('name')->get(['id', 'name', 'email']);
-        $logNames  = Activity::query()->select('log_name')->distinct()->pluck('log_name')->filter()->values();
-        $actions   = ['created', 'updated', 'deleted'];
+        $causers = User::orderBy('name')->get(['id', 'name', 'email']);
+        $logNames = Activity::query()->select('log_name')->distinct()->pluck('log_name')->filter()->values();
+        $actions = ['created', 'updated', 'deleted'];
 
         return view('admin.logs.index', compact('logs', 'causers', 'logNames', 'actions'));
     }
@@ -37,7 +39,7 @@ class LogController extends Controller
     public function export(Request $request): Response|StreamedResponse
     {
         $format = strtolower((string) $request->input('format', 'csv'));
-        $logs   = $this->buildQuery($request)->orderByDesc('created_at')->get();
+        $logs = $this->buildQuery($request)->orderByDesc('created_at')->get();
 
         return match ($format) {
             'pdf' => $this->exportPdf($logs),
@@ -61,7 +63,7 @@ class LogController extends Controller
             $q->where('causer_id', (int) $request->input('causer_id'));
         }
         if ($request->filled('action')) {
-            $q->where('description', 'like', '%' . $request->input('action') . '%');
+            $q->where('description', 'like', '%'.$request->input('action').'%');
         }
         if ($request->filled('log_name')) {
             $q->where('log_name', $request->input('log_name'));
@@ -70,9 +72,9 @@ class LogController extends Controller
         return $q;
     }
 
-    private function exportCsv(\Illuminate\Support\Collection $logs): StreamedResponse
+    private function exportCsv(Collection $logs): StreamedResponse
     {
-        $filename = 'logs-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'logs-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($logs) {
             $out = fopen('php://output', 'w');
@@ -84,7 +86,7 @@ class LogController extends Controller
                     $log->causer?->name ?? 'Système',
                     $log->log_name ?? '',
                     $log->description,
-                    class_basename((string) $log->subject_type) . ' #' . $log->subject_id,
+                    class_basename((string) $log->subject_type).' #'.$log->subject_id,
                     json_encode($log->properties, JSON_UNESCAPED_UNICODE),
                 ], ';');
             }
@@ -94,18 +96,19 @@ class LogController extends Controller
         ]);
     }
 
-    private function exportPdf(\Illuminate\Support\Collection $logs): Response
+    private function exportPdf(Collection $logs): Response
     {
         $pdf = Pdf::loadView('pdf.logs', compact('logs'))->setPaper('a4', 'landscape');
-        return $pdf->download('logs-' . now()->format('Ymd-His') . '.pdf');
+
+        return $pdf->download('logs-'.now()->format('Ymd-His').'.pdf');
     }
 
-    private function exportTxt(\Illuminate\Support\Collection $logs): Response
+    private function exportTxt(Collection $logs): Response
     {
         $content = "=== Journal d'activité FacePass.AI ===\n";
-        $content .= "Exporté le " . now()->format('d/m/Y à H:i:s') . "\n";
-        $content .= "Total : " . $logs->count() . " entrée(s)\n";
-        $content .= str_repeat('-', 80) . "\n\n";
+        $content .= 'Exporté le '.now()->format('d/m/Y à H:i:s')."\n";
+        $content .= 'Total : '.$logs->count()." entrée(s)\n";
+        $content .= str_repeat('-', 80)."\n\n";
 
         foreach ($logs as $log) {
             $content .= sprintf(
@@ -118,15 +121,15 @@ class LogController extends Controller
                 class_basename((string) $log->subject_type) ?: '—',
                 $log->subject_id ?? '—'
             );
-            if (!empty($log->properties) && count($log->properties)) {
-                $content .= "  Détails   : " . json_encode($log->properties, JSON_UNESCAPED_UNICODE) . "\n";
+            if (! empty($log->properties) && count($log->properties)) {
+                $content .= '  Détails   : '.json_encode($log->properties, JSON_UNESCAPED_UNICODE)."\n";
             }
             $content .= "\n";
         }
 
         return response($content, 200, [
-            'Content-Type'        => 'text/plain; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="logs-' . now()->format('Ymd-His') . '.txt"',
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="logs-'.now()->format('Ymd-His').'.txt"',
         ]);
     }
 }

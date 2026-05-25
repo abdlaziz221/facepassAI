@@ -36,9 +36,27 @@ return [
     ],
 
     'face_recognition' => [
-    'url' => env('FACE_RECOGNITION_URL', 'http://localhost:8001'),
-    'timeout' => env('FACE_RECOGNITION_TIMEOUT', 3),
-    'retries' => env('FACE_RECOGNITION_RETRIES', 2),
+        'url' => env('FACE_RECOGNITION_URL', 'http://localhost:8001'),
+        'timeout' => env('FACE_RECOGNITION_TIMEOUT', 3),
+        'retries' => env('FACE_RECOGNITION_RETRIES', 2),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Africa's Talking — SMS
+    |--------------------------------------------------------------------------
+    | Inscrivez-vous sur https://africastalking.com
+    | Clés en sandbox disponibles gratuitement pour les tests.
+    |
+    | Variables .env à ajouter :
+    |   AT_API_KEY=xxxx
+    |   AT_USERNAME=sandbox   (ou votre username de production)
+    |   AT_SENDER_ID=FacePass (optionnel)
+    */
+    'africastalking' => [
+        'api_key'   => env('AT_API_KEY'),
+        'username'  => env('AT_USERNAME', 'sandbox'),
+        'sender_id' => env('AT_SENDER_ID'),
     ],
 
 ];

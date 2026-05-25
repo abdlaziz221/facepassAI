@@ -16,7 +16,9 @@ class PointageQueryServiceTest extends TestCase
     use RefreshDatabase;
 
     protected PointageQueryService $service;
+
     protected EmployeProfile $emp1;
+
     protected EmployeProfile $emp2;
 
     protected function setUp(): void
@@ -30,11 +32,12 @@ class PointageQueryServiceTest extends TestCase
     protected function makePointage(EmployeProfile $emp, string $type, string $datetime, bool $manuel = false): Pointage
     {
         $p = Pointage::factory()->for($emp, 'employe')->create([
-            'type'   => $type,
+            'type' => $type,
             'manuel' => $manuel,
         ]);
         // On force created_at car la factory met now()
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -45,7 +48,7 @@ class PointageQueryServiceTest extends TestCase
     public function test_sans_filtre_retourne_tout(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp2, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp2, 'depart', '2026-06-10 17:00:00');
 
         $this->assertEquals(2, $this->service->query()->count());
     }
@@ -57,7 +60,7 @@ class PointageQueryServiceTest extends TestCase
     public function test_filtre_employe_id(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
         $this->makePointage($this->emp2, 'arrivee', '2026-06-10 08:30:00');
 
         $results = $this->service->query(['employe_id' => $this->emp1->id])->get();
@@ -75,7 +78,7 @@ class PointageQueryServiceTest extends TestCase
     public function test_filtre_date_exacte(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
 
         $this->assertEquals(2, $this->service->query(['date' => '2026-06-10'])->count());
@@ -108,7 +111,7 @@ class PointageQueryServiceTest extends TestCase
 
         $count = $this->service->query([
             'date_from' => '2026-06-10',
-            'date_to'   => '2026-06-11',
+            'date_to' => '2026-06-11',
         ])->count();
 
         $this->assertEquals(2, $count);
@@ -121,9 +124,9 @@ class PointageQueryServiceTest extends TestCase
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
 
         $count = $this->service->query([
-            'date'      => '2026-06-10',
+            'date' => '2026-06-10',
             'date_from' => '2026-06-09',  // ignoré
-            'date_to'   => '2026-06-11',  // ignoré
+            'date_to' => '2026-06-11',  // ignoré
         ])->count();
 
         $this->assertEquals(1, $count);
@@ -137,7 +140,7 @@ class PointageQueryServiceTest extends TestCase
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
 
         $this->assertEquals(2, $this->service->query(['type' => 'arrivee'])->count());
         $this->assertEquals(1, $this->service->query(['type' => 'depart'])->count());
@@ -146,7 +149,7 @@ class PointageQueryServiceTest extends TestCase
     public function test_filtre_type_invalide_ignore(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
 
         // Type bidon → on retourne tout sans appliquer le filtre
         $this->assertEquals(2, $this->service->query(['type' => 'pwned'])->count());
@@ -179,14 +182,14 @@ class PointageQueryServiceTest extends TestCase
     public function test_filtres_combines_employe_date_type(): void
     {
         $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00'); // ✓
-        $this->makePointage($this->emp1, 'depart',  '2026-06-10 17:00:00'); // ✗ type
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00'); // ✗ type
         $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00'); // ✗ date
         $this->makePointage($this->emp2, 'arrivee', '2026-06-10 08:30:00'); // ✗ emp
 
         $count = $this->service->query([
             'employe_id' => $this->emp1->id,
-            'date'       => '2026-06-10',
-            'type'       => 'arrivee',
+            'date' => '2026-06-10',
+            'type' => 'arrivee',
         ])->count();
 
         $this->assertEquals(1, $count);
@@ -199,7 +202,7 @@ class PointageQueryServiceTest extends TestCase
     public function test_pagine_par_20_par_defaut(): void
     {
         for ($i = 0; $i < 25; $i++) {
-            $this->makePointage($this->emp1, 'arrivee', '2026-06-' . str_pad($i + 1, 2, '0', STR_PAD_LEFT) . ' 08:00:00');
+            $this->makePointage($this->emp1, 'arrivee', '2026-06-'.str_pad($i + 1, 2, '0', STR_PAD_LEFT).' 08:00:00');
         }
 
         $page = $this->service->paginate();
@@ -209,7 +212,7 @@ class PointageQueryServiceTest extends TestCase
 
     public function test_tri_par_date_desc_par_defaut(): void
     {
-        $vieux  = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
+        $vieux = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
         $recent = $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
         $milieu = $this->makePointage($this->emp1, 'arrivee', '2026-06-05 08:00:00');
 
@@ -221,7 +224,7 @@ class PointageQueryServiceTest extends TestCase
 
     public function test_tri_par_date_asc(): void
     {
-        $vieux  = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
+        $vieux = $this->makePointage($this->emp1, 'arrivee', '2026-06-01 08:00:00');
         $recent = $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
 
         $page = $this->service->paginate([], 'created_at', 'asc');
@@ -244,13 +247,13 @@ class PointageQueryServiceTest extends TestCase
 
     public function test_counts_by_type(): void
     {
-        $this->makePointage($this->emp1, 'arrivee',     '2026-06-10 08:00:00');
-        $this->makePointage($this->emp1, 'arrivee',     '2026-06-11 08:00:00');
+        $this->makePointage($this->emp1, 'arrivee', '2026-06-10 08:00:00');
+        $this->makePointage($this->emp1, 'arrivee', '2026-06-11 08:00:00');
         $this->makePointage($this->emp1, 'debut_pause', '2026-06-10 12:00:00');
-        $this->makePointage($this->emp1, 'fin_pause',   '2026-06-10 13:00:00');
-        $this->makePointage($this->emp1, 'depart',      '2026-06-10 17:00:00');
-        $this->makePointage($this->emp1, 'depart',      '2026-06-11 17:00:00');
-        $this->makePointage($this->emp1, 'depart',      '2026-06-12 17:00:00');
+        $this->makePointage($this->emp1, 'fin_pause', '2026-06-10 13:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-10 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-11 17:00:00');
+        $this->makePointage($this->emp1, 'depart', '2026-06-12 17:00:00');
 
         $counts = $this->service->countsByType();
 

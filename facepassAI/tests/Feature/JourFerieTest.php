@@ -8,6 +8,7 @@ use App\Models\Consultant;
 use App\Models\Employe;
 use App\Models\Gestionnaire;
 use App\Models\JourFerie;
+use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,6 +30,7 @@ class JourFerieTest extends TestCase
     {
         $user = Administrateur::factory()->create();
         $user->assignRole(Role::Administrateur->value);
+
         return $this->actingAs($user);
     }
 
@@ -41,7 +43,7 @@ class JourFerieTest extends TestCase
         JourFerie::factory()->create(['date' => '2026-01-01']);
 
         $this->assertTrue(JourFerie::isFerie('2026-01-01'));
-        $this->assertTrue(JourFerie::isFerie(\Carbon\Carbon::parse('2026-01-01')));
+        $this->assertTrue(JourFerie::isFerie(Carbon::parse('2026-01-01')));
     }
 
     public function test_is_ferie_retourne_false_pour_une_date_normale(): void
@@ -54,7 +56,7 @@ class JourFerieTest extends TestCase
     public function test_libelle_for_retourne_le_libelle_du_jour(): void
     {
         JourFerie::factory()->create([
-            'date'    => '2026-05-01',
+            'date' => '2026-05-01',
             'libelle' => 'Fête du Travail',
         ]);
 
@@ -65,7 +67,7 @@ class JourFerieTest extends TestCase
     public function test_date_est_castee_en_carbon(): void
     {
         $jour = JourFerie::factory()->create(['date' => '2026-01-01']);
-        $this->assertInstanceOf(\Carbon\Carbon::class, $jour->date);
+        $this->assertInstanceOf(Carbon::class, $jour->date);
     }
 
     // ============================================================
@@ -116,11 +118,11 @@ class JourFerieTest extends TestCase
     public function test_la_liste_affiche_les_jours_existants(): void
     {
         JourFerie::factory()->create([
-            'date'    => '2026-01-01',
+            'date' => '2026-01-01',
             'libelle' => 'Nouvel An',
         ]);
         JourFerie::factory()->create([
-            'date'    => '2026-05-01',
+            'date' => '2026-05-01',
             'libelle' => 'Fête du Travail',
         ]);
 
@@ -147,7 +149,7 @@ class JourFerieTest extends TestCase
     {
         $this->asAdmin()
             ->post('/admin/jours-feries', [
-                'date'    => '2026-12-25',
+                'date' => '2026-12-25',
                 'libelle' => 'Noël',
             ])
             ->assertRedirect(route('admin.jours-feries.index'))

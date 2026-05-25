@@ -20,7 +20,9 @@ class GestionnaireControllerTest extends TestCase
     use RefreshDatabase;
 
     protected Administrateur $admin;
+
     protected Gestionnaire $gestionnaire;
+
     protected Employe $employe;
 
     protected function setUp(): void
@@ -87,7 +89,7 @@ class GestionnaireControllerTest extends TestCase
     {
         $response = $this->actingAs($this->admin)
             ->post(route('admin.gestionnaires.store'), [
-                'name'  => 'Khady Camara',
+                'name' => 'Khady Camara',
                 'email' => 'khady@facepass.ai',
             ]);
 
@@ -105,7 +107,7 @@ class GestionnaireControllerTest extends TestCase
     {
         $response = $this->actingAs($this->admin)
             ->post(route('admin.gestionnaires.store'), [
-                'name'  => 'Test Pwd',
+                'name' => 'Test Pwd',
                 'email' => 'pwd@facepass.ai',
             ]);
 
@@ -126,7 +128,7 @@ class GestionnaireControllerTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->post(route('admin.gestionnaires.store'), [
-                'name'  => 'Doublon',
+                'name' => 'Doublon',
                 'email' => $this->gestionnaire->email, // déjà pris
             ])
             ->assertSessionHasErrors('email');
@@ -143,7 +145,7 @@ class GestionnaireControllerTest extends TestCase
     {
         $this->actingAs($this->gestionnaire)
             ->post(route('admin.gestionnaires.store'), [
-                'name'  => 'Pwned',
+                'name' => 'Pwned',
                 'email' => 'pwn@facepass.ai',
             ])
             ->assertForbidden();
@@ -165,8 +167,8 @@ class GestionnaireControllerTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->put(route('admin.gestionnaires.update', $this->gestionnaire), [
-                'name'      => 'Marie Diop Renommée',
-                'email'     => 'marie.new@facepass.ai',
+                'name' => 'Marie Diop Renommée',
+                'email' => 'marie.new@facepass.ai',
                 'est_actif' => 1,
             ])
             ->assertRedirect(route('admin.gestionnaires.index'));
@@ -181,8 +183,8 @@ class GestionnaireControllerTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->put(route('admin.gestionnaires.update', $this->gestionnaire), [
-                'name'      => 'Nom modifié',
-                'email'     => $this->gestionnaire->email, // pas de changement
+                'name' => 'Nom modifié',
+                'email' => $this->gestionnaire->email, // pas de changement
                 'est_actif' => 1,
             ])
             ->assertSessionHasNoErrors();
@@ -194,8 +196,8 @@ class GestionnaireControllerTest extends TestCase
 
         $this->actingAs($this->admin)
             ->put(route('admin.gestionnaires.update', $this->gestionnaire), [
-                'name'      => 'Test',
-                'email'     => $autre->email, // celui d'un autre user
+                'name' => 'Test',
+                'email' => $autre->email, // celui d'un autre user
                 'est_actif' => 1,
             ])
             ->assertSessionHasErrors('email');
@@ -205,8 +207,8 @@ class GestionnaireControllerTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->put(route('admin.gestionnaires.update', $this->gestionnaire), [
-                'name'      => $this->gestionnaire->name,
-                'email'     => $this->gestionnaire->email,
+                'name' => $this->gestionnaire->name,
+                'email' => $this->gestionnaire->email,
                 // pas de est_actif → désactivé
             ]);
 
@@ -234,9 +236,9 @@ class GestionnaireControllerTest extends TestCase
         // Une demande en attente
         $profile = EmployeProfile::factory()->create();
         DemandeAbsence::factory()->for($profile, 'employe')->create([
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
             'date_debut' => '2026-07-01',
-            'date_fin'   => '2026-07-05',
+            'date_fin' => '2026-07-05',
         ]);
 
         // Il n'y a que $this->gestionnaire en base
@@ -254,9 +256,9 @@ class GestionnaireControllerTest extends TestCase
         // Une demande en attente
         $profile = EmployeProfile::factory()->create();
         DemandeAbsence::factory()->for($profile, 'employe')->create([
-            'statut'     => DemandeAbsence::STATUT_EN_ATTENTE,
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
             'date_debut' => '2026-07-01',
-            'date_fin'   => '2026-07-05',
+            'date_fin' => '2026-07-05',
         ]);
 
         // Un autre gestionnaire pourra prendre le relais

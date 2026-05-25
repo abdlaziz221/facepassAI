@@ -24,6 +24,7 @@ class PointageHistoriqueAdvancedFiltersTest extends TestCase
     use RefreshDatabase;
 
     protected Gestionnaire $gestionnaire;
+
     protected EmployeProfile $emp1;
 
     protected function setUp(): void
@@ -41,6 +42,7 @@ class PointageHistoriqueAdvancedFiltersTest extends TestCase
     {
         $p = Pointage::factory()->for($this->emp1, 'employe')->create(['type' => $type]);
         $p->forceFill(['created_at' => $datetime])->save();
+
         return $p;
     }
 
@@ -52,7 +54,7 @@ class PointageHistoriqueAdvancedFiltersTest extends TestCase
     {
         // 25 pointages pour déclencher la pagination
         for ($i = 1; $i <= 25; $i++) {
-            $this->makePointage('arrivee', '2026-06-' . str_pad($i, 2, '0', STR_PAD_LEFT) . ' 08:00:00');
+            $this->makePointage('arrivee', '2026-06-'.str_pad($i, 2, '0', STR_PAD_LEFT).' 08:00:00');
         }
         // Pour ne pas perturber, ajoutons aussi quelques départs (ils seront exclus)
         $this->makePointage('depart', '2026-06-10 17:00:00');
@@ -69,19 +71,19 @@ class PointageHistoriqueAdvancedFiltersTest extends TestCase
     public function test_pagination_avec_plusieurs_filtres_combines(): void
     {
         for ($i = 1; $i <= 25; $i++) {
-            $this->makePointage('arrivee', '2026-06-' . str_pad($i, 2, '0', STR_PAD_LEFT) . ' 08:00:00');
+            $this->makePointage('arrivee', '2026-06-'.str_pad($i, 2, '0', STR_PAD_LEFT).' 08:00:00');
         }
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique', [
                 'employe_id' => $this->emp1->id,
-                'type'       => 'arrivee',
-                'sort'       => 'created_at',
-                'dir'        => 'asc',
+                'type' => 'arrivee',
+                'sort' => 'created_at',
+                'dir' => 'asc',
             ]));
 
         $response->assertOk();
-        $response->assertSee('employe_id=' . $this->emp1->id, false);
+        $response->assertSee('employe_id='.$this->emp1->id, false);
         $response->assertSee('type=arrivee', false);
         $response->assertSee('dir=asc', false);
     }
@@ -113,7 +115,7 @@ class PointageHistoriqueAdvancedFiltersTest extends TestCase
     public function test_reset_efface_tous_les_filtres(): void
     {
         $this->makePointage('arrivee', '2026-06-10 08:00:00');
-        $this->makePointage('depart',  '2026-06-10 17:00:00');
+        $this->makePointage('depart', '2026-06-10 17:00:00');
 
         $response = $this->actingAs($this->gestionnaire)
             ->get(route('pointages.historique'));

@@ -47,9 +47,9 @@ class PointageFeatureScenariosTest extends TestCase
         $this->mock(FaceRecognitionService::class, function (MockInterface $mock) use ($distance) {
             $mock->shouldReceive('encode')->andReturn(array_fill(0, 128, 0.1));
             $mock->shouldReceive('match')->andReturn([
-                'match'      => true,
-                'distance'   => $distance,
-                'threshold'  => 0.6,
+                'match' => true,
+                'distance' => $distance,
+                'threshold' => 0.6,
                 'confidence' => 1.0 - $distance,
             ]);
         });
@@ -68,7 +68,7 @@ class PointageFeatureScenariosTest extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('selfie.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(201)
@@ -78,8 +78,8 @@ class PointageFeatureScenariosTest extends TestCase
 
         $this->assertDatabaseHas('pointages', [
             'employe_id' => $profile->id,
-            'type'       => 'arrivee',
-            'manuel'     => false,
+            'type' => 'arrivee',
+            'manuel' => false,
         ]);
     }
 
@@ -95,7 +95,7 @@ class PointageFeatureScenariosTest extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('floue.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(422)
@@ -116,7 +116,7 @@ class PointageFeatureScenariosTest extends TestCase
 
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('intrus.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(404)
@@ -145,7 +145,7 @@ class PointageFeatureScenariosTest extends TestCase
         // Tentative de 5ème pointage
         $response = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('apres-tout.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
 
         $response->assertStatus(422)->assertJsonPath('success', false);
@@ -161,24 +161,24 @@ class PointageFeatureScenariosTest extends TestCase
 
     public function test_scenario_4_camera_en_panne_fallback_manuel_par_gestionnaire(): void
     {
-        $profile      = EmployeProfile::factory()->create();
+        $profile = EmployeProfile::factory()->create();
         $gestionnaire = Gestionnaire::factory()->create();
         $gestionnaire->assignRole(Role::Gestionnaire->value);
 
         // Le gestionnaire enregistre un pointage manuel
         $response = $this->actingAs($gestionnaire)->post('/pointages/manuel', [
             'employe_id' => $profile->id,
-            'type'       => 'arrivee',
-            'motif'      => 'Caméra du hall hors service ce matin',
+            'type' => 'arrivee',
+            'motif' => 'Caméra du hall hors service ce matin',
         ]);
 
         $response->assertRedirect(route('pointages.manual.create'));
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('pointages', [
-            'employe_id'   => $profile->id,
-            'type'         => 'arrivee',
-            'manuel'       => true,
+            'employe_id' => $profile->id,
+            'type' => 'arrivee',
+            'manuel' => true,
             'motif_manuel' => 'Caméra du hall hors service ce matin',
         ]);
     }
@@ -187,7 +187,7 @@ class PointageFeatureScenariosTest extends TestCase
     {
         // Un employé lambda ne peut PAS contourner la caméra en panne
         $employeProfile = EmployeProfile::factory()->create();
-        $employe        = $employeProfile->user;
+        $employe = $employeProfile->user;
 
         $this->actingAs($employe)
             ->get('/pointages/manuel')
@@ -208,28 +208,28 @@ class PointageFeatureScenariosTest extends TestCase
         // 1. ARRIVÉE — 8h30
         $r1 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('matin.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $r1->assertStatus(201)->assertJsonPath('pointage.type', 'arrivee');
 
         // 2. DÉBUT DE PAUSE — 12h00
         $r2 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('avant-dejeuner.jpg'),
-            'type'  => 'debut_pause',
+            'type' => 'debut_pause',
         ]);
         $r2->assertStatus(201)->assertJsonPath('pointage.type', 'debut_pause');
 
         // 3. FIN DE PAUSE — 13h00
         $r3 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('retour-dejeuner.jpg'),
-            'type'  => 'fin_pause',
+            'type' => 'fin_pause',
         ]);
         $r3->assertStatus(201)->assertJsonPath('pointage.type', 'fin_pause');
 
         // 4. DÉPART — 17h30
         $r4 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('soir.jpg'),
-            'type'  => 'depart',
+            'type' => 'depart',
         ]);
         $r4->assertStatus(201)->assertJsonPath('pointage.type', 'depart');
 
@@ -239,7 +239,7 @@ class PointageFeatureScenariosTest extends TestCase
         // 5ème tentative bloquée par la règle 4/jour
         $r5 = $this->postJson('/pointages', [
             'photo' => UploadedFile::fake()->image('apres.jpg'),
-            'type'  => 'arrivee',
+            'type' => 'arrivee',
         ]);
         $r5->assertStatus(422);
         $this->assertEquals(4, Pointage::count());

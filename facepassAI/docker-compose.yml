@@ -1,0 +1,167 @@
+###############################################################################
+# FacePass AI — Docker Compose (développement)
+#
+# Usage :
+#   docker compose up -d          # Démarrer tous les services
+#   docker compose exec app bash  # Shell dans le conteneur Laravel
+#   docker compose exec app php artisan migrate
+#   docker compose down -v        # Supprimer les conteneurs + volumes
+###############################################################################
+
+version: '3.9'
+
+services:
+
+  # ─── Application PHP-FPM ────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: base
+    container_name: facepass_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor          # exclure le vendor local
+      - /var/www/html/node_modules    # exclure node_modules local
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_HOST: mysql
+      DB_DATABASE: facepass
+      DB_USERNAME: facepass
+      DB_PASSWORD: facepass
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+      MAIL_HOST: mailhog
+      MAIL_PORT: 1025
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - facepass
+
+  # ─── Worker Queue ────────────────────────────────────────────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: base
+    container_name: facepass_worker
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor
+    command: php artisan queue:work --sleep=3 --tries=3 --timeout=60
+    environment:
+      APP_ENV: local
+      DB_HOST: mysql
+      DB_DATABASE: facepass
+      DB_USERNAME: facepass
+      DB_PASSWORD: facepass
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+    depends_on:
+      - app
+      - redis
+    networks:
+      - facepass
+
+  # ─── Scheduler ───────────────────────────────────────────────────────────────
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: base
+    container_name: facepass_scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor
+    # La commande simule un cron : php artisan schedule:run toutes les minutes
+    command: >
+      sh -c "while true; do
+        php artisan schedule:run --no-interaction --quiet;
+        sleep 60;
+      done"
+    environment:
+      APP_ENV: local
+      DB_HOST: mysql
+      DB_DATABASE: facepass
+      DB_USERNAME: facepass
+      DB_PASSWORD: facepass
+      REDIS_HOST: redis
+    depends_on:
+      - app
+    networks:
+      - facepass
+
+  # ─── Nginx ───────────────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: facepass_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - facepass
+
+  # ─── MySQL 8.0 ───────────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: facepass_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: facepass
+      MYSQL_USER: facepass
+      MYSQL_PASSWORD: facepass
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3308:3306"   # 3308 sur l'hôte pour ne pas conflit avec WAMP
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ufacepass", "-pfacepass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - facepass
+
+  # ─── Redis ───────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: facepass_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - facepass
+
+  # ─── MailHog (serveur SMTP de dev) ───────────────────────────────────────────
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: facepass_mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Interface web
+      - "1025:1025"   # SMTP
+    networks:
+      - facepass
+
+volumes:
+  mysql_data:
+
+networks:
+  facepass:
+    driver: bridge

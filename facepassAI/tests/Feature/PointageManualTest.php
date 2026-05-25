@@ -34,6 +34,7 @@ class PointageManualTest extends TestCase
     {
         $user = Gestionnaire::factory()->create();
         $user->assignRole(Role::Gestionnaire->value);
+
         return $this->actingAs($user);
     }
 
@@ -41,6 +42,7 @@ class PointageManualTest extends TestCase
     {
         $user = Administrateur::factory()->create();
         $user->assignRole(Role::Administrateur->value);
+
         return $this->actingAs($user);
     }
 
@@ -48,6 +50,7 @@ class PointageManualTest extends TestCase
     {
         $user = Employe::factory()->create();
         $user->assignRole(Role::Employe->value);
+
         return $this->actingAs($user);
     }
 
@@ -55,6 +58,7 @@ class PointageManualTest extends TestCase
     {
         $user = Consultant::factory()->create();
         $user->assignRole(Role::Consultant->value);
+
         return $this->actingAs($user);
     }
 
@@ -130,7 +134,7 @@ class PointageManualTest extends TestCase
     {
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
-                'type'  => 'arrivee',
+                'type' => 'arrivee',
                 'motif' => 'Caméra HS',
             ])
             ->assertSessionHasErrors('employe_id');
@@ -141,8 +145,8 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => 9999,
-                'type'       => 'arrivee',
-                'motif'      => 'Caméra HS',
+                'type' => 'arrivee',
+                'motif' => 'Caméra HS',
             ])
             ->assertSessionHasErrors('employe_id');
     }
@@ -154,7 +158,7 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'motif'      => 'Caméra HS',
+                'motif' => 'Caméra HS',
             ])
             ->assertSessionHasErrors('type');
     }
@@ -166,8 +170,8 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'absurde',
-                'motif'      => 'Caméra HS',
+                'type' => 'absurde',
+                'motif' => 'Caméra HS',
             ])
             ->assertSessionHasErrors('type');
     }
@@ -179,7 +183,7 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
+                'type' => 'arrivee',
             ])
             ->assertSessionHasErrors('motif');
     }
@@ -191,8 +195,8 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'NO',
+                'type' => 'arrivee',
+                'motif' => 'NO',
             ])
             ->assertSessionHasErrors('motif');
     }
@@ -208,16 +212,16 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'Caméra HS au hall principal',
+                'type' => 'arrivee',
+                'motif' => 'Caméra HS au hall principal',
             ])
             ->assertRedirect(route('pointages.manual.create'))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('pointages', [
-            'employe_id'   => $profile->id,
-            'type'         => 'arrivee',
-            'manuel'       => true,
+            'employe_id' => $profile->id,
+            'type' => 'arrivee',
+            'manuel' => true,
             'motif_manuel' => 'Caméra HS au hall principal',
         ]);
     }
@@ -229,15 +233,15 @@ class PointageManualTest extends TestCase
         $this->asAdmin()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'depart',
-                'motif'      => 'Pointage rétroactif sur demande',
+                'type' => 'depart',
+                'motif' => 'Pointage rétroactif sur demande',
             ])
             ->assertRedirect(route('pointages.manual.create'));
 
         $this->assertDatabaseHas('pointages', [
-            'employe_id'   => $profile->id,
-            'type'         => 'depart',
-            'manuel'       => true,
+            'employe_id' => $profile->id,
+            'type' => 'depart',
+            'manuel' => true,
         ]);
     }
 
@@ -248,8 +252,8 @@ class PointageManualTest extends TestCase
         $this->asEmploye()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'Tentative de fraude',
+                'type' => 'arrivee',
+                'motif' => 'Tentative de fraude',
             ])
             ->assertStatus(403);
 
@@ -268,8 +272,8 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'Tentative de 5ème pointage',
+                'type' => 'arrivee',
+                'motif' => 'Tentative de 5ème pointage',
             ])
             ->assertSessionHasErrors('employe_id');
 
@@ -284,8 +288,8 @@ class PointageManualTest extends TestCase
         $this->asGestionnaire()
             ->post('/pointages/manuel', [
                 'employe_id' => $profile->id,
-                'type'       => 'arrivee',
-                'motif'      => 'Caméra HS test',
+                'type' => 'arrivee',
+                'motif' => 'Caméra HS test',
             ]);
 
         Log::shouldHaveReceived('info')->once();

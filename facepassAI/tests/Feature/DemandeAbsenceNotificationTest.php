@@ -33,6 +33,7 @@ class DemandeAbsenceNotificationTest extends TestCase
         $employe = Employe::factory()->create();
         $employe->assignRole(Role::Employe->value);
         EmployeProfile::factory()->create(['user_id' => $employe->id]);
+
         return $employe;
     }
 
@@ -40,6 +41,7 @@ class DemandeAbsenceNotificationTest extends TestCase
     {
         $g = Gestionnaire::factory()->create();
         $g->assignRole(Role::Gestionnaire->value);
+
         return $g;
     }
 
@@ -47,8 +49,8 @@ class DemandeAbsenceNotificationTest extends TestCase
     {
         return array_merge([
             'date_debut' => now()->addDays(5)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(10)->format('Y-m-d'),
-            'motif'      => 'Congé annuel de printemps',
+            'date_fin' => now()->addDays(10)->format('Y-m-d'),
+            'motif' => 'Congé annuel de printemps',
         ], $overrides);
     }
 
@@ -60,9 +62,9 @@ class DemandeAbsenceNotificationTest extends TestCase
     {
         Notification::fake();
 
-        $employe        = $this->makeEmployeWithProfile();
-        $gestionnaire1  = $this->makeGestionnaire();
-        $gestionnaire2  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire1 = $this->makeGestionnaire();
+        $gestionnaire2 = $this->makeGestionnaire();
 
         $this->actingAs($employe)
             ->post('/demandes-absence', $this->validPayload());
@@ -116,9 +118,9 @@ class DemandeAbsenceNotificationTest extends TestCase
     public function test_canaux_utilises_sont_database_et_mail(): void
     {
         $demande = DemandeAbsence::factory()->create();
-        $notif   = new NouvelleDemandeAbsenceNotification($demande);
+        $notif = new NouvelleDemandeAbsenceNotification($demande);
 
-        $canaux = $notif->via(new \stdClass());
+        $canaux = $notif->via(new \stdClass);
 
         $this->assertContains('database', $canaux);
         $this->assertContains('mail', $canaux);
@@ -134,11 +136,11 @@ class DemandeAbsenceNotificationTest extends TestCase
         $demande = DemandeAbsence::factory()->for($profile, 'employe')->create([
             'motif' => 'Mariage',
             'date_debut' => '2026-06-15',
-            'date_fin'   => '2026-06-20',
+            'date_fin' => '2026-06-20',
         ]);
 
         $notif = new NouvelleDemandeAbsenceNotification($demande);
-        $data  = $notif->toDatabase(new \stdClass());
+        $data = $notif->toDatabase(new \stdClass);
 
         $this->assertEquals($demande->id, $data['demande_id']);
         $this->assertEquals($profile->id, $data['employe_id']);
@@ -164,13 +166,13 @@ class DemandeAbsenceNotificationTest extends TestCase
         $demande = DemandeAbsence::factory()->for($profile, 'employe')->create([
             'motif' => 'Vacances en famille',
             'date_debut' => '2026-07-10',
-            'date_fin'   => '2026-07-25',
+            'date_fin' => '2026-07-25',
         ]);
 
-        $notif   = new NouvelleDemandeAbsenceNotification($demande);
-        $mail    = $notif->toMail($this->makeGestionnaire());
-        $array   = $mail->toArray();
-        $json    = json_encode($array, JSON_UNESCAPED_SLASHES);
+        $notif = new NouvelleDemandeAbsenceNotification($demande);
+        $mail = $notif->toMail($this->makeGestionnaire());
+        $array = $mail->toArray();
+        $json = json_encode($array, JSON_UNESCAPED_SLASHES);
 
         $this->assertStringContainsString('Aïssatou Diop', $mail->subject);
         $this->assertStringContainsString('10/07/2026', $json);
@@ -184,8 +186,8 @@ class DemandeAbsenceNotificationTest extends TestCase
 
     public function test_canal_database_cree_une_ligne_pour_chaque_gestionnaire(): void
     {
-        $employe       = $this->makeEmployeWithProfile();
-        $gestionnaire  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire = $this->makeGestionnaire();
 
         $this->actingAs($employe)
             ->post('/demandes-absence', $this->validPayload());
@@ -199,8 +201,8 @@ class DemandeAbsenceNotificationTest extends TestCase
 
     public function test_notification_creee_est_non_lue_initialement(): void
     {
-        $employe       = $this->makeEmployeWithProfile();
-        $gestionnaire  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire = $this->makeGestionnaire();
 
         $this->actingAs($employe)
             ->post('/demandes-absence', $this->validPayload());
@@ -214,13 +216,13 @@ class DemandeAbsenceNotificationTest extends TestCase
 
     public function test_gestionnaire_peut_marquer_toutes_les_notifs_comme_lues(): void
     {
-        $employe       = $this->makeEmployeWithProfile();
-        $gestionnaire  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire = $this->makeGestionnaire();
 
         $this->actingAs($employe)->post('/demandes-absence', $this->validPayload());
         $this->actingAs($employe)->post('/demandes-absence', $this->validPayload([
             'date_debut' => now()->addDays(20)->format('Y-m-d'),
-            'date_fin'   => now()->addDays(25)->format('Y-m-d'),
+            'date_fin' => now()->addDays(25)->format('Y-m-d'),
         ]));
 
         $this->assertEquals(2, $gestionnaire->unreadNotifications()->count());
@@ -234,8 +236,8 @@ class DemandeAbsenceNotificationTest extends TestCase
 
     public function test_gestionnaire_peut_marquer_une_notif_comme_lue(): void
     {
-        $employe       = $this->makeEmployeWithProfile();
-        $gestionnaire  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire = $this->makeGestionnaire();
 
         $this->actingAs($employe)->post('/demandes-absence', $this->validPayload());
 
@@ -255,8 +257,8 @@ class DemandeAbsenceNotificationTest extends TestCase
 
     public function test_endpoint_summary_retourne_le_compteur(): void
     {
-        $employe       = $this->makeEmployeWithProfile();
-        $gestionnaire  = $this->makeGestionnaire();
+        $employe = $this->makeEmployeWithProfile();
+        $gestionnaire = $this->makeGestionnaire();
 
         $this->actingAs($employe)->post('/demandes-absence', $this->validPayload());
 

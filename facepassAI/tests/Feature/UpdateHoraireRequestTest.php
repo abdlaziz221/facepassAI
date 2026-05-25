@@ -38,13 +38,13 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_le_form_request_existe(): void
     {
         $this->assertTrue(class_exists(UpdateHoraireRequest::class));
-        $request = new UpdateHoraireRequest();
+        $request = new UpdateHoraireRequest;
         $this->assertTrue($request->authorize());
     }
 
     public function test_le_form_request_definit_des_rules(): void
     {
-        $rules = (new UpdateHoraireRequest())->rules();
+        $rules = (new UpdateHoraireRequest)->rules();
 
         $this->assertArrayHasKey('jours_ouvrables', $rules);
         $this->assertArrayHasKey('heure_arrivee', $rules);
@@ -57,7 +57,7 @@ class UpdateHoraireRequestTest extends TestCase
 
     public function test_le_form_request_definit_des_messages_personnalises(): void
     {
-        $messages = (new UpdateHoraireRequest())->messages();
+        $messages = (new UpdateHoraireRequest)->messages();
 
         $this->assertNotEmpty($messages);
         $this->assertArrayHasKey('heure_debut_pause.after', $messages);
@@ -72,11 +72,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_debut_pause_avant_arrivee_est_refuse(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '09:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '09:00',
             'heure_debut_pause' => '08:00', // AVANT arrivée
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '18:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '18:00',
         ]);
 
         $response->assertSessionHasErrors('heure_debut_pause');
@@ -88,11 +88,11 @@ class UpdateHoraireRequestTest extends TestCase
     {
         // 'after' impose strictement supérieur, pas >=
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '09:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '09:00',
             'heure_debut_pause' => '09:00', // EGAL
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '18:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '18:00',
         ]);
 
         $response->assertSessionHasErrors('heure_debut_pause');
@@ -105,11 +105,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_fin_pause_avant_debut_pause_est_refusee(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '13:00',
-            'heure_fin_pause'   => '12:00', // AVANT début
-            'heure_depart'      => '18:00',
+            'heure_fin_pause' => '12:00', // AVANT début
+            'heure_depart' => '18:00',
         ]);
 
         $response->assertSessionHasErrors('heure_fin_pause');
@@ -120,11 +120,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_fin_pause_egal_a_debut_pause_est_refusee(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '12:00', // EGAL
-            'heure_depart'      => '18:00',
+            'heure_fin_pause' => '12:00', // EGAL
+            'heure_depart' => '18:00',
         ]);
 
         $response->assertSessionHasErrors('heure_fin_pause');
@@ -137,11 +137,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_depart_avant_fin_pause_est_refuse(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '12:30', // AVANT fin pause
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '12:30', // AVANT fin pause
         ]);
 
         $response->assertSessionHasErrors('heure_depart');
@@ -152,11 +152,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_depart_egal_a_fin_pause_est_refuse(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '13:00', // EGAL
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '13:00', // EGAL
         ]);
 
         $response->assertSessionHasErrors('heure_depart');
@@ -169,11 +169,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_ordre_inverse_complet_est_refuse(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => '18:00',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => '18:00',
             'heure_debut_pause' => '13:00',
-            'heure_fin_pause'   => '12:00',
-            'heure_depart'      => '08:00',
+            'heure_fin_pause' => '12:00',
+            'heure_depart' => '08:00',
         ]);
 
         $response->assertSessionHasErrors([
@@ -190,13 +190,13 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_horaires_coherents_sont_acceptes(): void
     {
         $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '17:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '17:00',
         ])->assertSessionHasNoErrors()
-          ->assertRedirect(route('admin.horaires.edit'));
+            ->assertRedirect(route('admin.horaires.edit'));
     }
 
     // ============================================================
@@ -206,11 +206,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_message_arrivee_au_mauvais_format(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['lundi'],
-            'heure_arrivee'     => 'abc',
+            'jours_ouvrables' => ['lundi'],
+            'heure_arrivee' => 'abc',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '17:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '17:00',
         ]);
 
         $errors = session('errors')->get('heure_arrivee');
@@ -220,11 +220,11 @@ class UpdateHoraireRequestTest extends TestCase
     public function test_message_jour_invalide_explicite(): void
     {
         $response = $this->put('/admin/horaires', [
-            'jours_ouvrables'   => ['vendredi_fou'],
-            'heure_arrivee'     => '08:00',
+            'jours_ouvrables' => ['vendredi_fou'],
+            'heure_arrivee' => '08:00',
             'heure_debut_pause' => '12:00',
-            'heure_fin_pause'   => '13:00',
-            'heure_depart'      => '17:00',
+            'heure_fin_pause' => '13:00',
+            'heure_depart' => '17:00',
         ]);
 
         $response->assertSessionHasErrors('jours_ouvrables.0');

@@ -32,6 +32,7 @@ class EmployeProfilePolicyTest extends TestCase
     {
         $u = Employe::factory()->create();
         $u->assignRole('employe');
+
         return $u;
     }
 
@@ -39,6 +40,7 @@ class EmployeProfilePolicyTest extends TestCase
     {
         $u = Consultant::factory()->create();
         $u->assignRole('consultant');
+
         return $u;
     }
 
@@ -46,6 +48,7 @@ class EmployeProfilePolicyTest extends TestCase
     {
         $u = Gestionnaire::factory()->create();
         $u->assignRole('gestionnaire');
+
         return $u;
     }
 
@@ -53,6 +56,7 @@ class EmployeProfilePolicyTest extends TestCase
     {
         $u = Administrateur::factory()->create();
         $u->assignRole('administrateur');
+
         return $u;
     }
 
@@ -104,7 +108,7 @@ class EmployeProfilePolicyTest extends TestCase
     public function test_consultant_can_view_any_profile(): void
     {
         $cons = $this->makeConsultant();
-        $emp  = $this->makeEmploye();
+        $emp = $this->makeEmploye();
         $profile = EmployeProfile::factory()->create(['user_id' => $emp->id]);
 
         $this->assertTrue($cons->can('view', $profile));

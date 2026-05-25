@@ -21,6 +21,7 @@ class DashboardKpiServiceTest extends TestCase
     use RefreshDatabase;
 
     protected DashboardKpiService $service;
+
     protected JoursTravail $config;
 
     protected function setUp(): void
@@ -43,6 +44,7 @@ class DashboardKpiServiceTest extends TestCase
     {
         $p = Pointage::factory()->for($emp, 'employe')->create(['type' => 'arrivee']);
         $p->forceFill(['created_at' => Carbon::today()->setTimeFromTimeString($time)])->save();
+
         return $p;
     }
 
@@ -100,8 +102,8 @@ class DashboardKpiServiceTest extends TestCase
         // emp2 en congé validé aujourd'hui
         DemandeAbsence::factory()->for($emp2, 'employe')->create([
             'date_debut' => Carbon::today()->format('Y-m-d'),
-            'date_fin'   => Carbon::today()->format('Y-m-d'),
-            'statut'     => DemandeAbsence::STATUT_VALIDEE,
+            'date_fin' => Carbon::today()->format('Y-m-d'),
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
         ]);
 
         // Seul emp3 est vraiment absent

@@ -19,11 +19,11 @@ class PointageFactory extends Factory
     public function definition(): array
     {
         return [
-            'employe_id'    => EmployeProfile::factory(),
-            'type'          => $this->faker->randomElement(Pointage::TYPES),
+            'employe_id' => EmployeProfile::factory(),
+            'type' => $this->faker->randomElement(Pointage::TYPES),
             'photo_capture' => null,
-            'manuel'        => false,
-            'motif_manuel'  => null,
+            'manuel' => false,
+            'motif_manuel' => null,
         ];
     }
 
@@ -55,7 +55,7 @@ class PointageFactory extends Factory
     public function manuel(string $motif = 'Oubli de badgeage'): static
     {
         return $this->state(fn () => [
-            'manuel'       => true,
+            'manuel' => true,
             'motif_manuel' => $motif,
         ]);
     }

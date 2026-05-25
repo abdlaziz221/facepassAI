@@ -74,7 +74,7 @@ class RolePermissionSeeder extends Seeder
 
         foreach ($permissions as $name) {
             Permission::firstOrCreate([
-                'name'       => $name,
+                'name' => $name,
                 'guard_name' => 'web',
             ]);
         }
@@ -83,7 +83,7 @@ class RolePermissionSeeder extends Seeder
         // 2) RÔLE : EMPLOYÉ (permissions de base)
         // ============================================================
         $employe = Role::firstOrCreate([
-            'name'       => RoleEnum::Employe->value,
+            'name' => RoleEnum::Employe->value,
             'guard_name' => 'web',
         ]);
         $employePerms = [
@@ -101,7 +101,7 @@ class RolePermissionSeeder extends Seeder
         // 3) RÔLE : CONSULTANT (Employé + lecture étendue)
         // ============================================================
         $consultant = Role::firstOrCreate([
-            'name'       => RoleEnum::Consultant->value,
+            'name' => RoleEnum::Consultant->value,
             'guard_name' => 'web',
         ]);
         $consultantPerms = array_merge($employePerms, [
@@ -117,7 +117,7 @@ class RolePermissionSeeder extends Seeder
         // 4) RÔLE : GESTIONNAIRE (Consultant + actions de gestion)
         // ============================================================
         $gestionnaire = Role::firstOrCreate([
-            'name'       => RoleEnum::Gestionnaire->value,
+            'name' => RoleEnum::Gestionnaire->value,
             'guard_name' => 'web',
         ]);
         $gestionnairePerms = array_merge($consultantPerms, [
@@ -135,7 +135,7 @@ class RolePermissionSeeder extends Seeder
         // 5) RÔLE : ADMINISTRATEUR (toutes les permissions)
         // ============================================================
         $admin = Role::firstOrCreate([
-            'name'       => RoleEnum::Administrateur->value,
+            'name' => RoleEnum::Administrateur->value,
             'guard_name' => 'web',
         ]);
         $admin->syncPermissions(Permission::all());

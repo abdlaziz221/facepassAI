@@ -4,6 +4,8 @@
 > Projet de fin d'études — École Supérieure Polytechnique de Dakar · Groupe G03 · 2025-2026
 > Encadrante : Dr. Fatou Ngom
 
+![Tests](https://github.com/abdlaziz221/facepassAI/actions/workflows/tests.yml/badge.svg?branch=souleymane)
+
 ---
 
 ## Sommaire
@@ -308,13 +310,51 @@ Le seeder crée aussi 8 employés et 2 consultants supplémentaires avec des don
 
 - ✅ **Sprint 0** — Initialisation (Laravel, MySQL, Tailwind, Alpine, Git, README)
 - ✅ **Sprint 1** — Authentification & RBAC (Breeze, spatie permissions, STI, dashboards par rôle, page login custom, throttling, mot de passe oublié, déconnexion sécurisée)
-- ⏳ **Sprint 2** — Gestion des employés (CRUD)
-- ⏳ **Sprint 3** — Pointage biométrique (microservice Python)
-- ⏳ **Sprint 4** — Horaires & demandes d'absence
-- ⏳ **Sprint 5** — Consultations & rapports (PDF, Excel)
-- ⏳ **Sprint 6** — Salaire & administration
-- ⏳ **Sprint 7** — Qualité, sécurité & performance
+- ✅ **Sprint 2** — Gestion des employés (CRUD)
+- ✅ **Sprint 3** — Pointage biométrique (microservice Python)
+- ✅ **Sprint 4** — Horaires & demandes d'absence
+- ✅ **Sprint 5** — Consultations & rapports (PDF, Excel)
+- ✅ **Sprint 6** — Salaire & administration
+- ✅ **Sprint 7** — Qualité, sécurité & performance (557 tests, CI/CD, index BDD, headers sécurité, k6, conformité CDP)
 - ⏳ **Sprint 8** — Déploiement & documentation
+
+---
+
+## Cache & Performance (Sprint 7)
+
+En production, activer le cache des fichiers de configuration pour accélérer le démarrage :
+
+```bash
+php artisan config:cache    # Cache la config
+php artisan route:cache     # Cache les routes
+php artisan view:cache      # Pré-compile les vues Blade
+php artisan optimize        # Tout en une commande
+
+# Pour vider les caches (dev / après changement de .env)
+php artisan optimize:clear
+```
+
+## Tests de charge (Sprint 7)
+
+[k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) doit être installé.
+
+```bash
+# Test avec 50 utilisateurs simultanés pendant 30 s
+k6 run --vus 50 --duration 30s k6/pointage.js
+
+# Ou avec les paramètres par défaut du script (ramping progressif)
+k6 run k6/pointage.js
+
+# Pointer vers un serveur distant
+BASE_URL=https://mon-serveur.esp.sn k6 run k6/pointage.js
+```
+
+## Sécurité & Conformité (Sprint 7)
+
+- **Audit sécurité** : `docs/securite/audit-sprint7.md`
+- **Registre des traitements CDP** : `docs/rgpd/registre-traitements.md`
+- **Politique de confidentialité** : `docs/rgpd/politique-confidentialite.md`
+- **Checklist conformité** : `docs/rgpd/checklist-conformite.md`
 
 ---
 

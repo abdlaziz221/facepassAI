@@ -28,7 +28,7 @@ class DemandeAbsence extends Model
                 'created' => 'Demande d\'absence créée',
                 'updated' => 'Demande d\'absence mise à jour',
                 'deleted' => 'Demande d\'absence supprimée',
-                default   => $event,
+                default => $event,
             })
             ->useLogName('absences');
     }
@@ -36,8 +36,10 @@ class DemandeAbsence extends Model
     protected $table = 'demandes_absence';
 
     public const STATUT_EN_ATTENTE = 'en_attente';
-    public const STATUT_VALIDEE    = 'validee';
-    public const STATUT_REFUSEE    = 'refusee';
+
+    public const STATUT_VALIDEE = 'validee';
+
+    public const STATUT_REFUSEE = 'refusee';
 
     public const STATUTS = [
         self::STATUT_EN_ATTENTE,
@@ -63,7 +65,7 @@ class DemandeAbsence extends Model
 
     protected $casts = [
         'date_debut' => 'date',
-        'date_fin'   => 'date',
+        'date_fin' => 'date',
     ];
 
     protected $attributes = [
@@ -80,9 +82,20 @@ class DemandeAbsence extends Model
         return $this->belongsTo(User::class, 'gestionnaire_id');
     }
 
-    public function estEnAttente(): bool { return $this->statut === self::STATUT_EN_ATTENTE; }
-    public function estValidee(): bool   { return $this->statut === self::STATUT_VALIDEE; }
-    public function estRefusee(): bool   { return $this->statut === self::STATUT_REFUSEE; }
+    public function estEnAttente(): bool
+    {
+        return $this->statut === self::STATUT_EN_ATTENTE;
+    }
+
+    public function estValidee(): bool
+    {
+        return $this->statut === self::STATUT_VALIDEE;
+    }
+
+    public function estRefusee(): bool
+    {
+        return $this->statut === self::STATUT_REFUSEE;
+    }
 
     // ============================================================
     // Sprint 4 carte 8 — Détection de chevauchement (US-051)
@@ -97,10 +110,10 @@ class DemandeAbsence extends Model
      * Seules les demandes en_attente ou validee sont prises en compte
      * (les refusées n'empêchent pas une nouvelle demande).
      *
-     * @param int      $employeId  ID de l'EmployeProfile concerné
-     * @param string   $debut      Date de début (format Y-m-d)
-     * @param string   $fin        Date de fin (format Y-m-d)
-     * @param int|null $excludeId  ID de la demande courante (pour update, exclure soi-même)
+     * @param  int  $employeId  ID de l'EmployeProfile concerné
+     * @param  string  $debut  Date de début (format Y-m-d)
+     * @param  string  $fin  Date de fin (format Y-m-d)
+     * @param  int|null  $excludeId  ID de la demande courante (pour update, exclure soi-même)
      */
     public static function hasOverlap(int $employeId, string $debut, string $fin, ?int $excludeId = null): bool
     {

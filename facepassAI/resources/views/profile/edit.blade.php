@@ -148,6 +148,44 @@
         --}}
     </section>
 
+    {{-- ============================================================
+         2FA — Admin & Gestionnaire seulement
+         ============================================================ --}}
+    @if (in_array($user->role?->value, ['administrateur', 'gestionnaire']))
+    <section style="margin-top: 24px;">
+        <div class="glass" style="padding: 28px; border-radius: 16px;">
+            <h2 style="font-size: 17px; font-weight: 700; color: white; margin: 0 0 6px;">
+                Authentification à deux facteurs (2FA)
+            </h2>
+            <p style="color: #94a3b8; font-size: 13px; margin: 0 0 20px;">
+                Protection supplémentaire via une application TOTP (Google Authenticator, Authy…).
+            </p>
+
+            @if ($user->google2fa_enabled && $user->google2fa_confirmed)
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span class="pill pill-success">2FA actif</span>
+                    <form method="POST" action="{{ route('two-factor.disable') }}" style="display: inline;">
+                        @csrf
+                        <input type="password" name="password" placeholder="Mot de passe pour confirmer"
+                               class="input-dark" style="width: 260px; display: inline-block; margin-right: 8px;">
+                        <button type="submit" class="btn-secondary" style="color: #fca5a5; border-color: rgba(239,68,68,0.3);">
+                            Désactiver le 2FA
+                        </button>
+                    </form>
+                </div>
+            @else
+                <a href="{{ route('two-factor.setup') }}" class="btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                    </svg>
+                    Activer le 2FA
+                </a>
+            @endif
+        </div>
+    </section>
+    @endif
+
     <style>
         [x-cloak] { display: none !important; }
     </style>

@@ -24,10 +24,10 @@ class JourFerieController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'date'    => ['required', 'date_format:Y-m-d'],
+            'date' => ['required', 'date_format:Y-m-d'],
             'libelle' => ['nullable', 'string', 'max:100'],
         ], [
-            'date.required'    => 'La date est obligatoire.',
+            'date.required' => 'La date est obligatoire.',
             'date.date_format' => 'La date doit être au format YYYY-MM-DD.',
         ]);
 
@@ -40,14 +40,14 @@ class JourFerieController extends Controller
         }
 
         $jour = JourFerie::create([
-            'date'    => $dateNormalisee,
+            'date' => $dateNormalisee,
             'libelle' => $validated['libelle'] ?? null,
         ]);
 
         Log::info('Jour férié ajouté', [
             'admin_id' => $request->user()->id,
-            'date'     => $jour->date->toDateString(),
-            'libelle'  => $jour->libelle,
+            'date' => $jour->date->toDateString(),
+            'libelle' => $jour->libelle,
         ]);
 
         return redirect()
@@ -61,8 +61,8 @@ class JourFerieController extends Controller
 
         Log::info('Jour férié supprimé', [
             'admin_id' => $request->user()->id,
-            'date'     => $jour->date->toDateString(),
-            'libelle'  => $jour->libelle,
+            'date' => $jour->date->toDateString(),
+            'libelle' => $jour->libelle,
         ]);
 
         $jour->delete();

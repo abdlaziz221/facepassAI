@@ -26,14 +26,13 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  *   - Auto-size sur toutes les colonnes
  *   - Filtres automatiques sur la ligne d'entête
  */
-class RapportPresenceExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, ShouldAutoSize, WithEvents
+class RapportPresenceExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     public function __construct(
         public readonly Collection $pointages,
         public readonly RetardService $retardService,
         public readonly array $context = []
-    ) {
-    }
+    ) {}
 
     public function collection(): Collection
     {
@@ -82,7 +81,7 @@ class RapportPresenceExport implements FromCollection, WithHeadings, WithMapping
 
         return [
             $pointage->created_at->format('d/m/Y'),
-            $pointage->employe->user->name ?? ('#' . $pointage->employe_id),
+            $pointage->employe->user->name ?? ('#'.$pointage->employe_id),
             $pointage->employe->matricule ?? '',
             ucfirst(str_replace('_', ' ', $pointage->type)),
             $a['heure_reelle'],
@@ -95,8 +94,9 @@ class RapportPresenceExport implements FromCollection, WithHeadings, WithMapping
     public function title(): string
     {
         $debut = $this->context['date_debut'] ?? '';
-        $fin   = $this->context['date_fin']   ?? '';
-        return 'Présences ' . substr($debut, 5) . '-' . substr($fin, 5);
+        $fin = $this->context['date_fin'] ?? '';
+
+        return 'Présences '.substr($debut, 5).'-'.substr($fin, 5);
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -106,12 +106,12 @@ class RapportPresenceExport implements FromCollection, WithHeadings, WithMapping
             // Ligne d'entêtes : bold + blanc sur fond indigo
             1 => [
                 'font' => [
-                    'bold'  => true,
+                    'bold' => true,
                     'color' => ['rgb' => 'FFFFFF'],
-                    'size'  => 11,
+                    'size' => 11,
                 ],
                 'fill' => [
-                    'fillType'   => Fill::FILL_SOLID,
+                    'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => '6366F1'],
                 ],
             ],
@@ -124,7 +124,7 @@ class RapportPresenceExport implements FromCollection, WithHeadings, WithMapping
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $highest = $event->sheet->getDelegate()->getHighestRowAndColumn();
-                $range = 'A1:' . $highest['column'] . '1';
+                $range = 'A1:'.$highest['column'].'1';
                 $event->sheet->getDelegate()->setAutoFilter($range);
             },
         ];
