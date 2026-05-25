@@ -37,12 +37,15 @@ class DemandeAbsenceController extends Controller
         return view('demandes-absence.create');
     }
 
-    public function store(StoreDemandeAbsenceRequest $request): RedirectResponse
+    public function store(StoreDemandeAbsenceRequest $request): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $user = $request->user();
 
         $profile = EmployeProfile::where('user_id', $user->id)->first();
         if (!$profile) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => "Aucun profil employé associé à votre compte."], 422);
+            }
             return redirect()
                 ->route('dashboard')
                 ->withErrors([
@@ -76,6 +79,18 @@ class DemandeAbsenceController extends Controller
             'date_debut'              => $demande->date_debut->toDateString(),
             'date_fin'                => $demande->date_fin->toDateString(),
         ]);
+
+        // Réponse JSON pour la synchronisation offline (fetch depuis le front)
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok'         => true,
+                'demande_id' => $demande->id,
+                'message'    => "Demande d'absence du "
+                    . $demande->date_debut->format('d/m/Y')
+                    . " au " . $demande->date_fin->format('d/m/Y')
+                    . " enregistrée.",
+            ], 201);
+        }
 
         return redirect()
             ->route('dashboard')

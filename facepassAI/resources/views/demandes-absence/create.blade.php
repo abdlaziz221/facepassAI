@@ -17,11 +17,24 @@
             </div>
         @endif
 
-        {{-- Alerte hors-ligne --}}
+        {{-- Bannière offline + file d'attente --}}
         <div id="offline-form-alert" style="display:none; margin-bottom:16px; padding:12px 16px;
              background:rgba(180,83,9,0.12); border:1px solid rgba(180,83,9,0.35);
-             border-radius:8px; color:#fde68a; font-size:13px;">
-            ⚠️ Vous semblez être hors ligne. Votre saisie est sauvegardée localement — soumettez dès que la connexion revient.
+             border-radius:8px; color:#fde68a; font-size:13px; line-height:1.5;">
+            📶 <strong>Hors ligne</strong> — votre demande sera mise en file d'attente et envoyée automatiquement dès le retour de la connexion.
+        </div>
+
+        {{-- Badge file d'attente --}}
+        <div id="queue-banner" style="display:none; margin-bottom:16px; padding:12px 16px;
+             background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35);
+             border-radius:8px; color:#a5b4fc; font-size:13px; display:none;
+             align-items:center; justify-content:space-between; gap:8px;">
+            <span id="queue-text">📋 1 demande en attente de synchronisation</span>
+            <button type="button" id="sync-now-btn" onclick="window.syncAbsenceQueue()"
+                    style="background:rgba(99,102,241,0.3); border:none; color:#c7d2fe;
+                           padding:4px 12px; border-radius:6px; font-size:12px; cursor:pointer;">
+                Envoyer maintenant
+            </button>
         </div>
 
         <form id="absence-form" method="POST" action="{{ route('demandes-absence.store') }}"
@@ -101,19 +114,24 @@
 
         <script>
         (function () {
-            const STORE_KEY = 'facepass_absence_draft';
-            const form      = document.getElementById('absence-form');
-            const motif     = document.getElementById('f-motif');
-            const counter   = document.getElementById('motif-counter');
-            const debut     = document.getElementById('f-date-debut');
-            const fin       = document.getElementById('f-date-fin');
-            const dureeLabel = document.getElementById('duree-label');
-            const offlineAlert = document.getElementById('offline-form-alert');
-            const submitBtn    = document.getElementById('submit-btn');
-            const submitText   = document.getElementById('submit-text');
+            const DRAFT_KEY = 'facepass_absence_draft';
+            const QUEUE_KEY = 'facepass_absence_queue';
+            const ACTION    = '{{ route('demandes-absence.store') }}';
+
+            const form          = document.getElementById('absence-form');
+            const motif         = document.getElementById('f-motif');
+            const counter       = document.getElementById('motif-counter');
+            const debut         = document.getElementById('f-date-debut');
+            const fin           = document.getElementById('f-date-fin');
+            const dureeLabel    = document.getElementById('duree-label');
+            const offlineAlert  = document.getElementById('offline-form-alert');
+            const queueBanner   = document.getElementById('queue-banner');
+            const queueText     = document.getElementById('queue-text');
+            const submitBtn     = document.getElementById('submit-btn');
+            const submitText    = document.getElementById('submit-text');
             const submitSpinner = document.getElementById('submit-spinner');
 
-            // ── Compteur motif ───────────────────────────────────────────
+            // ── Compteur motif ─────────────────────────────────────────────
             function updateCounter() {
                 const len = motif.value.length;
                 counter.textContent = len + ' / 500';
@@ -122,7 +140,7 @@
             motif.addEventListener('input', updateCounter);
             updateCounter();
 
-            // ── Calcul durée ─────────────────────────────────────────────
+            // ── Calcul durée ───────────────────────────────────────────────
             function updateDuree() {
                 if (!debut.value || !fin.value) {
                     dureeLabel.textContent = 'La date de fin doit être égale ou postérieure à la date de début.';
@@ -143,51 +161,151 @@
             fin.addEventListener('change', updateDuree);
             updateDuree();
 
-            // ── Sauvegarde locale ─────────────────────────────────────────
+            // ── Brouillon localStorage ─────────────────────────────────────
             function saveDraft() {
                 try {
-                    localStorage.setItem(STORE_KEY, JSON.stringify({
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify({
                         date_debut: debut.value, date_fin: fin.value, motif: motif.value
                     }));
                 } catch (_) {}
             }
             [debut, fin, motif].forEach(el => el.addEventListener('input', saveDraft));
 
-            // Restaurer le brouillon si disponible et que les champs sont vides
             @if (!old('motif'))
             try {
-                const draft = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+                const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
                 if (draft) {
                     if (draft.date_debut) debut.value = draft.date_debut;
                     if (draft.date_fin)   fin.value   = draft.date_fin;
                     if (draft.motif)      motif.value = draft.motif;
-                    updateCounter();
-                    updateDuree();
+                    updateCounter(); updateDuree();
                 }
             } catch (_) {}
             @endif
 
-            // ── Indicateur hors-ligne ─────────────────────────────────────
-            function syncOffline() {
-                offlineAlert.style.display = navigator.onLine ? 'none' : 'block';
-            }
-            window.addEventListener('online',  syncOffline);
-            window.addEventListener('offline', syncOffline);
-            syncOffline();
+            // ── File d'attente offline ─────────────────────────────────────
+            function getQueue()       { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (_) { return []; } }
+            function saveQueue(q)     { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (_) {} }
+            function getCsrf()        { const m = document.querySelector('meta[name=csrf-token]'); return m ? m.content : ''; }
 
-            // ── Protection double-submit ──────────────────────────────────
+            function updateQueueBanner() {
+                const q = getQueue();
+                if (q.length === 0) {
+                    queueBanner.style.display = 'none';
+                } else {
+                    queueBanner.style.display = 'flex';
+                    queueText.textContent = `📋 ${q.length} demande(s) en attente de synchronisation`;
+                }
+            }
+
+            function enqueue(item) {
+                const q = getQueue();
+                q.push({ ...item, queued_at: new Date().toISOString() });
+                saveQueue(q);
+                updateQueueBanner();
+            }
+
+            // Envoi d'un item de la file vers le serveur (JSON)
+            async function sendItem(item) {
+                const csrf = getCsrf();
+                const resp = await fetch(ACTION, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                    },
+                    body: JSON.stringify({
+                        _token:     csrf,
+                        date_debut: item.date_debut,
+                        date_fin:   item.date_fin,
+                        motif:      item.motif,
+                    }),
+                });
+                if (resp.status === 419) throw new Error('csrf_expired');
+                if (!resp.ok)           throw new Error('http_' + resp.status);
+                return resp.json();
+            }
+
+            // Synchronise toute la file
+            window.syncAbsenceQueue = async function () {
+                const q = getQueue();
+                if (!q.length || !navigator.onLine) return;
+
+                let ok = 0, fail = 0, csrfExpired = false;
+                const remaining = [];
+
+                for (const item of q) {
+                    try {
+                        await sendItem(item);
+                        ok++;
+                    } catch (e) {
+                        if (e.message === 'csrf_expired') { csrfExpired = true; remaining.push(item); }
+                        else { fail++; remaining.push(item); }
+                    }
+                }
+
+                saveQueue(remaining);
+                updateQueueBanner();
+
+                if (ok > 0) {
+                    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+                    if (typeof window.showToast === 'function')
+                        window.showToast(`✅ ${ok} demande(s) envoyée(s) avec succès !`, 'success');
+                }
+                if (csrfExpired) {
+                    if (typeof window.showToast === 'function')
+                        window.showToast('⚠️ Session expirée — rechargez la page et réessayez.', 'warning');
+                } else if (fail > 0) {
+                    if (typeof window.showToast === 'function')
+                        window.showToast(`❌ ${fail} demande(s) non envoyée(s) — réessai au prochain retour réseau.`, 'error');
+                }
+            };
+
+            // Lancer la sync automatiquement au retour en ligne
+            window.addEventListener('online', function () {
+                offlineAlert.style.display = 'none';
+                window.syncAbsenceQueue();
+            });
+            window.addEventListener('offline', function () {
+                offlineAlert.style.display = 'block';
+            });
+            offlineAlert.style.display = navigator.onLine ? 'none' : 'block';
+
+            // Tentative de sync au chargement si en ligne et file non vide
+            if (navigator.onLine && getQueue().length > 0) {
+                window.syncAbsenceQueue();
+            }
+            updateQueueBanner();
+
+            // ── Soumission ─────────────────────────────────────────────────
             form.addEventListener('submit', function (e) {
                 if (!navigator.onLine) {
                     e.preventDefault();
+                    // Validation basique côté client avant mise en file
+                    const d1 = debut.value, d2 = fin.value, m = motif.value.trim();
+                    if (!d1 || !d2 || !m || m.length < 5) {
+                        offlineAlert.innerHTML = '⚠️ Remplissez tous les champs (motif ≥ 5 caractères) avant de continuer hors ligne.';
+                        offlineAlert.style.display = 'block';
+                        return;
+                    }
+                    enqueue({ date_debut: d1, date_fin: d2, motif: m });
+                    offlineAlert.innerHTML = '✅ <strong>Demande mise en file d\'attente</strong> — elle sera envoyée automatiquement dès le retour de la connexion.';
+                    offlineAlert.style.background = 'rgba(16,185,129,0.12)';
+                    offlineAlert.style.borderColor = 'rgba(16,185,129,0.35)';
+                    offlineAlert.style.color = '#6ee7b7';
                     offlineAlert.style.display = 'block';
-                    offlineAlert.textContent = '❌ Impossible d\'envoyer : vous êtes hors ligne. Votre saisie est sauvegardée.';
+                    // Réinitialiser le formulaire
+                    form.reset();
+                    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+                    updateCounter(); updateDuree();
                     return;
                 }
+                // En ligne : soumission normale
                 submitBtn.disabled = true;
                 submitText.style.display = 'none';
                 submitSpinner.style.display = 'inline-flex';
-                // Nettoyer le brouillon dès la soumission
-                try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+                try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
             });
         })();
         </script>
