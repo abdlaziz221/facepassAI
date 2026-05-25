@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\DemandeAbsenceTraiteeNotification;
 use App\Notifications\NouvelleDemandeAbsenceNotification;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -37,31 +38,32 @@ class DemandeAbsenceController extends Controller
         return view('demandes-absence.create');
     }
 
-    public function store(StoreDemandeAbsenceRequest $request): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function store(StoreDemandeAbsenceRequest $request): RedirectResponse|JsonResponse
     {
         $user = $request->user();
 
         $profile = EmployeProfile::where('user_id', $user->id)->first();
-        if (!$profile) {
+        if (! $profile) {
             if ($request->expectsJson()) {
-                return response()->json(['error' => "Aucun profil employé associé à votre compte."], 422);
+                return response()->json(['error' => 'Aucun profil employé associé à votre compte.'], 422);
             }
+
             return redirect()
                 ->route('dashboard')
                 ->withErrors([
-                    'profile' => "Aucun profil employé associé à votre compte. Contactez un administrateur.",
+                    'profile' => 'Aucun profil employé associé à votre compte. Contactez un administrateur.',
                 ]);
         }
 
         $validated = $request->validated();
 
         $demande = DemandeAbsence::create([
-            'employe_id'              => $profile->id,
-            'gestionnaire_id'         => null,
-            'date_debut'              => $validated['date_debut'],
-            'date_fin'                => $validated['date_fin'],
-            'motif'                   => $validated['motif'],
-            'statut'                  => DemandeAbsence::STATUT_EN_ATTENTE,
+            'employe_id' => $profile->id,
+            'gestionnaire_id' => null,
+            'date_debut' => $validated['date_debut'],
+            'date_fin' => $validated['date_fin'],
+            'motif' => $validated['motif'],
+            'statut' => DemandeAbsence::STATUT_EN_ATTENTE,
             'commentaire_gestionnaire' => null,
         ]);
 
@@ -72,32 +74,32 @@ class DemandeAbsenceController extends Controller
         }
 
         Log::info('Demande d\'absence créée', [
-            'demande_id'              => $demande->id,
-            'employe_id'              => $profile->id,
-            'user_id'                 => $user->id,
-            'gestionnaires_notifies'  => $gestionnaires->count(),
-            'date_debut'              => $demande->date_debut->toDateString(),
-            'date_fin'                => $demande->date_fin->toDateString(),
+            'demande_id' => $demande->id,
+            'employe_id' => $profile->id,
+            'user_id' => $user->id,
+            'gestionnaires_notifies' => $gestionnaires->count(),
+            'date_debut' => $demande->date_debut->toDateString(),
+            'date_fin' => $demande->date_fin->toDateString(),
         ]);
 
         // Réponse JSON pour la synchronisation offline (fetch depuis le front)
         if ($request->expectsJson()) {
             return response()->json([
-                'ok'         => true,
+                'ok' => true,
                 'demande_id' => $demande->id,
-                'message'    => "Demande d'absence du "
-                    . $demande->date_debut->format('d/m/Y')
-                    . " au " . $demande->date_fin->format('d/m/Y')
-                    . " enregistrée.",
+                'message' => "Demande d'absence du "
+                    .$demande->date_debut->format('d/m/Y')
+                    .' au '.$demande->date_fin->format('d/m/Y')
+                    .' enregistrée.',
             ], 201);
         }
 
         return redirect()
             ->route('dashboard')
             ->with('success', "Votre demande d'absence du "
-                . $demande->date_debut->format('d/m/Y')
-                . " au " . $demande->date_fin->format('d/m/Y')
-                . " a bien été enregistrée et est en attente de validation.");
+                .$demande->date_debut->format('d/m/Y')
+                .' au '.$demande->date_fin->format('d/m/Y')
+                .' a bien été enregistrée et est en attente de validation.');
     }
 
     // ========================================================================
@@ -114,9 +116,10 @@ class DemandeAbsenceController extends Controller
         $user = $request->user();
         $profile = EmployeProfile::where('user_id', $user->id)->first();
 
-        if (!$profile) {
+        if (! $profile) {
             $demandes = DemandeAbsence::query()->whereRaw('1 = 0')->paginate(15);
             $counts = ['total' => 0, 'en_attente' => 0, 'validee' => 0, 'refusee' => 0];
+
             return view('demandes-absence.mes-demandes', compact('demandes', 'counts'));
         }
 
@@ -134,10 +137,10 @@ class DemandeAbsenceController extends Controller
             ->pluck('n', 'statut');
 
         $counts = [
-            'total'      => (int) $countsRaw->sum(),
+            'total' => (int) $countsRaw->sum(),
             'en_attente' => (int) ($countsRaw[DemandeAbsence::STATUT_EN_ATTENTE] ?? 0),
-            'validee'    => (int) ($countsRaw[DemandeAbsence::STATUT_VALIDEE]    ?? 0),
-            'refusee'    => (int) ($countsRaw[DemandeAbsence::STATUT_REFUSEE]    ?? 0),
+            'validee' => (int) ($countsRaw[DemandeAbsence::STATUT_VALIDEE] ?? 0),
+            'refusee' => (int) ($countsRaw[DemandeAbsence::STATUT_REFUSEE] ?? 0),
         ];
 
         return view('demandes-absence.mes-demandes', compact('demandes', 'counts'));
@@ -167,12 +170,12 @@ class DemandeAbsenceController extends Controller
         if ($request->filled('date')) {
             $date = $request->input('date');
             $query->where('date_debut', '<=', $date)
-                  ->where('date_fin', '>=', $date);
+                ->where('date_fin', '>=', $date);
         }
 
         $demandes = $query->orderBy('date_debut')
-                          ->paginate(15)
-                          ->withQueryString();
+            ->paginate(15)
+            ->withQueryString();
 
         // Liste des employés qui ont au moins une demande en attente (pour le filtre)
         $employeIds = DemandeAbsence::where('statut', DemandeAbsence::STATUT_EN_ATTENTE)
@@ -213,8 +216,8 @@ class DemandeAbsenceController extends Controller
         ]);
 
         $demande->update([
-            'statut'                   => DemandeAbsence::STATUT_VALIDEE,
-            'gestionnaire_id'          => $request->user()->id,
+            'statut' => DemandeAbsence::STATUT_VALIDEE,
+            'gestionnaire_id' => $request->user()->id,
             'commentaire_gestionnaire' => $validated['commentaire'] ?? null,
         ]);
         $demande->load(['employe.user', 'gestionnaire']);
@@ -226,10 +229,10 @@ class DemandeAbsenceController extends Controller
         }
 
         Log::info('Demande d\'absence validée', [
-            'demande_id'        => $demande->id,
-            'gestionnaire_id'   => $request->user()->id,
-            'employe_id'        => $demande->employe_id,
-            'employe_notifie'   => (bool) $employeUser,
+            'demande_id' => $demande->id,
+            'gestionnaire_id' => $request->user()->id,
+            'employe_id' => $demande->employe_id,
+            'employe_notifie' => (bool) $employeUser,
         ]);
 
         return redirect()->route('demandes-absence.index')
@@ -249,14 +252,14 @@ class DemandeAbsenceController extends Controller
         $validated = $request->validate([
             'commentaire' => ['required', 'string', 'min:5', 'max:500'],
         ], [
-            'commentaire.required' => "Vous devez justifier le refus.",
-            'commentaire.min'      => "La justification doit faire au moins 5 caractères.",
-            'commentaire.max'      => "La justification ne doit pas dépasser 500 caractères.",
+            'commentaire.required' => 'Vous devez justifier le refus.',
+            'commentaire.min' => 'La justification doit faire au moins 5 caractères.',
+            'commentaire.max' => 'La justification ne doit pas dépasser 500 caractères.',
         ]);
 
         $demande->update([
-            'statut'                   => DemandeAbsence::STATUT_REFUSEE,
-            'gestionnaire_id'          => $request->user()->id,
+            'statut' => DemandeAbsence::STATUT_REFUSEE,
+            'gestionnaire_id' => $request->user()->id,
             'commentaire_gestionnaire' => $validated['commentaire'],
         ]);
         $demande->load(['employe.user', 'gestionnaire']);
@@ -268,11 +271,11 @@ class DemandeAbsenceController extends Controller
         }
 
         Log::info('Demande d\'absence refusée', [
-            'demande_id'        => $demande->id,
-            'gestionnaire_id'   => $request->user()->id,
-            'employe_id'        => $demande->employe_id,
-            'motif_refus'       => $validated['commentaire'],
-            'employe_notifie'   => (bool) $employeUser,
+            'demande_id' => $demande->id,
+            'gestionnaire_id' => $request->user()->id,
+            'employe_id' => $demande->employe_id,
+            'motif_refus' => $validated['commentaire'],
+            'employe_notifie' => (bool) $employeUser,
         ]);
 
         return redirect()->route('demandes-absence.index')
