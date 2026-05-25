@@ -86,11 +86,51 @@ document.addEventListener('alpine:init', function () {
             csrf: document.querySelector('meta[name=csrf-token]') ? document.querySelector('meta[name=csrf-token]').content : '',
             _pollTimer: null,
 
+            _sse: null,
+
             init() {
-                this._pollTimer = setInterval(() => this.refresh(), 30000);
+                this._connectSse();
             },
             destroy() {
-                clearInterval(this._pollTimer);
+                if (this._sse) { this._sse.close(); this._sse = null; }
+            },
+
+            _connectSse() {
+                if (!navigator.onLine || !window.EventSource) {
+                    // Fallback polling si SSE non dispo
+                    this._pollTimer = setInterval(() => this.refresh(), 30000);
+                    return;
+                }
+                const self = this;
+                const es = new EventSource('{{ route('notifications.stream') }}');
+                this._sse = es;
+
+                es.addEventListener('notifications', function (e) {
+                    try {
+                        const data = JSON.parse(e.data);
+                        self.unread = data.unread_count;
+                        self.notifications = data.latest.map(n => ({
+                            id: n.id,
+                            message: n.data ? (n.data.message || 'Notification') : 'Notification',
+                            read_at: n.read_at,
+                            created: n.created,
+                        }));
+                    } catch (_) {}
+                });
+
+                // Après 30 s, le serveur envoie 'close' → on se reconnecte 5 s après
+                es.addEventListener('close', function () {
+                    es.close();
+                    self._sse = null;
+                    setTimeout(() => self._connectSse(), 5000);
+                });
+
+                es.onerror = function () {
+                    es.close();
+                    self._sse = null;
+                    // Reconnexion après 15 s en cas d'erreur réseau
+                    setTimeout(() => self._connectSse(), 15000);
+                };
             },
 
             toggle() {

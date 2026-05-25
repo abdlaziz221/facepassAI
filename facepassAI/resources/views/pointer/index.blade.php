@@ -56,6 +56,14 @@
         <div class="absolute bottom-1/4 -right-32 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
     </div>
 
+    {{-- Bannière sync offline --}}
+    <div id="offline-sync-banner" style="display:none; position:fixed; top:0; left:0; right:0; z-index:9999;
+         background: linear-gradient(90deg,#d97706,#b45309); color:#fef3c7;
+         font-size:13px; font-weight:600; text-align:center; padding:10px 16px;
+         cursor:pointer;"
+         onclick="if(navigator.onLine) syncQueue()">
+    </div>
+
     <div class="relative h-screen flex flex-col px-6 py-4 max-w-5xl mx-auto">
 
         {{-- Header compact (sur une ligne) --}}
@@ -235,6 +243,76 @@
         // ----------------------------------------------------------
         // 4. Envoyer au backend
         // ----------------------------------------------------------
+        // ----------------------------------------------------------
+        // Offline queue (localStorage)
+        // ----------------------------------------------------------
+        const QUEUE_KEY = 'facepass_offline_queue';
+
+        function blobToBase64(blob) {
+            return new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function queueOffline(type, base64) {
+            const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+            q.push({ type, base64, ts: Date.now() });
+            localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+            updateOfflineBanner();
+        }
+
+        function updateOfflineBanner() {
+            const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+            const banner = document.getElementById('offline-sync-banner');
+            if (!banner) return;
+            if (q.length > 0) {
+                banner.style.display = 'block';
+                banner.textContent = `⚡ ${q.length} pointage(s) en attente de synchronisation.`;
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        async function syncQueue() {
+            const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+            if (q.length === 0) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]').content;
+            const toRetry = [];
+            for (const item of q) {
+                try {
+                    // Convertir base64 en Blob
+                    const res0 = await fetch(item.base64);
+                    const blob = await res0.blob();
+                    const fd = new FormData();
+                    fd.append('photo', blob, 'capture.jpg');
+                    fd.append('type', item.type);
+                    fd.append('offline_ts', item.ts);
+                    const res = await fetch('{{ route('pointages.store') }}', {
+                        method: 'POST', body: fd,
+                        headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                    });
+                    if (!res.ok) toRetry.push(item); // garder si serveur KO
+                } catch (_) {
+                    toRetry.push(item);
+                }
+            }
+            localStorage.setItem(QUEUE_KEY, JSON.stringify(toRetry));
+            updateOfflineBanner();
+        }
+
+        // Exposer pour le Service Worker
+        window.syncQueue = syncQueue;
+
+        // Auto-sync quand l'appareil revient en ligne
+        window.addEventListener('online', syncQueue);
+        // Sync immédiate au chargement si items en queue et en ligne
+        if (navigator.onLine) syncQueue();
+
+        // ----------------------------------------------------------
+        // 4. Envoyer au backend (avec fallback offline)
+        // ----------------------------------------------------------
         async function pointer(type) {
             if (!cameraReady || inFlight) return;
             inFlight = true;
@@ -245,6 +323,19 @@
 
             try {
                 const blob = await capture();
+
+                // Hors ligne → mise en file d'attente
+                if (!navigator.onLine) {
+                    const base64 = await blobToBase64(blob);
+                    queueOffline(type, base64);
+                    hideAllOverlays();
+                    errorTitle.textContent = 'Hors ligne — Pointage sauvegardé';
+                    errorDetail.textContent = 'Il sera envoyé automatiquement au retour de la connexion.';
+                    overlayErr.classList.remove('hidden');
+                    setTimeout(() => hideAllOverlays(), 5000);
+                    return;
+                }
+
                 const fd   = new FormData();
                 fd.append('photo', blob, 'capture.jpg');
                 fd.append('type', type);
@@ -289,10 +380,14 @@
             } catch (err) {
                 hideAllOverlays();
                 const isOffline = !navigator.onLine;
-                errorTitle.textContent = isOffline ? 'Hors ligne' : 'Erreur réseau';
-                errorDetail.textContent = isOffline
-                    ? 'Aucune connexion Internet. Vérifiez le réseau puis réessayez.'
-                    : err.message;
+                if (isOffline) {
+                    // Tenter de mettre en file (blob non capturé)
+                    errorTitle.textContent = 'Hors ligne';
+                    errorDetail.textContent = 'Reconnectez-vous pour pointer, ou utilisez le kiosque QR.';
+                } else {
+                    errorTitle.textContent = 'Erreur réseau';
+                    errorDetail.textContent = err.message;
+                }
                 overlayErr.classList.remove('hidden');
                 setTimeout(() => hideAllOverlays(), 4000);
             } finally {
@@ -307,6 +402,7 @@
         // 5. Init
         // ----------------------------------------------------------
         buttons.forEach(b => b.addEventListener('click', () => pointer(b.dataset.type)));
+        updateOfflineBanner();
         startCamera();
     })();
     </script>

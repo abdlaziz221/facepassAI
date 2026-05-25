@@ -477,4 +477,85 @@ class PointageController extends Controller
 
         return $bestMatch;
     }
+
+    // ─── Sprint 7 — Pointage par QR code ──────────────────────────────────────
+
+    /**
+     * Page kiosque QR : affiche le formulaire de scan QR.
+     * L'employé présente son QR code à la caméra ou une deuxième personne scanne.
+     */
+    public function qrCreate(): \Illuminate\Contracts\View\View
+    {
+        return view('pointer.qr');
+    }
+
+    /**
+     * Traitement du QR code scanné.
+     * POST /pointages/qr  { token: UUID }
+     *
+     * Retourne JSON { ok, message } ou { error }.
+     * Le kiosque reste public (même rate limit que /pointages).
+     */
+    public function qrStore(Request $request): JsonResponse
+    {
+        $request->validate([
+            'token' => ['required', 'uuid'],
+        ]);
+
+        $profile = EmployeProfile::where('qr_token', $request->input('token'))->first();
+
+        if (! $profile) {
+            return response()->json(['error' => 'QR code invalide ou inconnu.'], 404);
+        }
+
+        // Résoudre automatiquement le type (arrivée / départ)
+        $resolver = new PointageTypeResolver;
+        $type = $resolver->resolve($profile, today());
+
+        if ($type === null) {
+            return response()->json([
+                'error' => 'Limite de pointages atteinte pour aujourd\'hui.',
+            ], 422);
+        }
+
+        $pointage = Pointage::create([
+            'employe_id'   => $profile->id,
+            'type'         => $type,
+            'manuel'       => false,
+            'motif_manuel' => 'QR code',
+        ]);
+
+        Log::info('Pointage QR enregistré', [
+            'employe_id' => $profile->id,
+            'type'       => $type,
+            'pointage_id' => $pointage->id,
+        ]);
+
+        $label = $type === Pointage::TYPE_ARRIVEE ? 'Arrivée' : 'Départ';
+
+        return response()->json([
+            'ok'      => true,
+            'message' => "{$label} enregistrée pour {$profile->user->name}",
+            'type'    => $type,
+            'heure'   => now()->format('H:i'),
+        ]);
+    }
+
+    /**
+     * Génère et affiche le QR code personnel d'un employé connecté.
+     * GET /mon-qr
+     */
+    public function monQr(Request $request): \Illuminate\Contracts\View\View
+    {
+        $user = $request->user();
+        $profile = EmployeProfile::where('user_id', $user->id)->firstOrFail();
+
+        $token = $profile->getOrGenerateQrToken();
+        $qrUrl = route('pointages.qr.store'); // L'URL du endpoint POST
+
+        // La payload scannée contiendra juste le token
+        $qrData = url('/pointer/qr?token=' . $token);
+
+        return view('pointer.mon-qr', compact('profile', 'qrData', 'token'));
+    }
 }

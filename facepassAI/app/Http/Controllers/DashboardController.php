@@ -82,7 +82,7 @@ class DashboardController extends Controller
             'heures_mois' => 0,
             'jours_pointes_mois' => 0,
             'absences_validees' => 0,
-            'solde_conges' => 30,
+            'solde_conges' => 24,
             'jours_pris' => 0,
         ];
 
@@ -135,13 +135,10 @@ class DashboardController extends Controller
             ->whereYear('created_at', Carbon::now()->year)
             ->count();
 
-        // --- Solde de congés (simplifié : 30 j/an - jours pris)
-        $joursPris = DemandeAbsence::where('employe_id', $profile->id)
-            ->where('statut', DemandeAbsence::STATUT_VALIDEE)
-            ->whereYear('date_debut', Carbon::now()->year)
-            ->get()
-            ->sum(fn ($d) => $d->date_debut->diffInDays($d->date_fin) + 1);
-        $soldeConges = max(0, 30 - $joursPris);
+        // --- Solde de congés (depuis quota_conge_annuel/conges_pris en BDD)
+        $quota     = $profile->quota_conge_annuel ?? 24;
+        $joursPris = $profile->conges_pris ?? 0;
+        $soldeConges = max(0, $quota - $joursPris);
 
         return [
             'statut' => $statut,
@@ -152,6 +149,7 @@ class DashboardController extends Controller
             'absences_validees' => $absencesValidees,
             'solde_conges' => $soldeConges,
             'jours_pris' => $joursPris,
+            'quota' => $quota,
         ];
     }
 }

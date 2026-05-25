@@ -5,12 +5,22 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        {{-- PWA --}}
+        <meta name="theme-color" content="#6366f1">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="FacePass AI">
+        <link rel="manifest" href="/manifest.json">
+        <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
         <title>{{ config('app.name', 'FacePass AI') }} — {{ $title ?? 'Espace de travail' }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        @stack('styles')
 
         <style>
             html, body {
@@ -439,6 +449,26 @@
             }
             animate();
         })();
+        </script>
+
+        @stack('scripts')
+
+        {{-- Service Worker PWA --}}
+        <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(reg => {
+                        // Écouter les messages du SW (ex : sync pointages)
+                        navigator.serviceWorker.addEventListener('message', e => {
+                            if (e.data && e.data.type === 'SYNC_POINTAGES') {
+                                if (window.syncQueue) window.syncQueue();
+                            }
+                        });
+                    })
+                    .catch(err => console.warn('SW registration failed:', err));
+            });
+        }
         </script>
     </body>
 </html>

@@ -43,6 +43,10 @@ class User extends Authenticatable
         'password',
         'role',
         'est_actif',
+        'phone',
+        'google2fa_secret',
+        'google2fa_enabled',
+        'google2fa_confirmed',
     ];
 
     /**
@@ -53,6 +57,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'google2fa_secret',
     ];
 
     /**
@@ -63,10 +68,12 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'role' => Role::class,
-            'est_actif' => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'password'            => 'hashed',
+            'role'                => Role::class,
+            'est_actif'           => 'boolean',
+            'google2fa_enabled'   => 'boolean',
+            'google2fa_confirmed' => 'boolean',
         ];
     }
 

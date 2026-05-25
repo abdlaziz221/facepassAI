@@ -9,10 +9,12 @@ use App\Models\EmployeProfile;
 use App\Models\User;
 use App\Notifications\DemandeAbsenceTraiteeNotification;
 use App\Notifications\NouvelleDemandeAbsenceNotification;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
@@ -222,6 +224,12 @@ class DemandeAbsenceController extends Controller
         ]);
         $demande->load(['employe.user', 'gestionnaire']);
 
+        // Déduire les jours du solde de congés de l'employé
+        if ($demande->employe) {
+            $jours = $demande->date_debut->diffInDays($demande->date_fin) + 1;
+            $demande->employe->increment('conges_pris', $jours);
+        }
+
         // Sprint 4 carte 11 (US-053) — Notifier l'employé du résultat
         $employeUser = $demande->employe->user ?? null;
         if ($employeUser) {
@@ -237,6 +245,61 @@ class DemandeAbsenceController extends Controller
 
         return redirect()->route('demandes-absence.index')
             ->with('success', "La demande de {$demande->employe->user->name} a été validée.");
+    }
+
+    // ========================================================================
+    // Export PDF (gestionnaire / admin)
+    // ========================================================================
+
+    /**
+     * Génère un rapport PDF de toutes les demandes d'absence.
+     *
+     * Filtres GET :
+     *   - statut     : en_attente | validee | refusee
+     *   - date_debut : filtre les demandes débutant après cette date
+     *   - date_fin   : filtre les demandes se terminant avant cette date
+     *   - employe_id : ne garder qu'un employé
+     */
+    public function exportPdf(Request $request): Response
+    {
+        $query = DemandeAbsence::query()
+            ->with(['employe.user', 'gestionnaire'])
+            ->orderByDesc('date_debut');
+
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->input('statut'));
+        }
+
+        if ($request->filled('employe_id')) {
+            $query->where('employe_id', (int) $request->input('employe_id'));
+        }
+
+        if ($request->filled('date_debut')) {
+            $query->where('date_debut', '>=', $request->input('date_debut'));
+        }
+
+        if ($request->filled('date_fin')) {
+            $query->where('date_fin', '<=', $request->input('date_fin'));
+        }
+
+        $demandes = $query->get();
+
+        $counts = $demandes->groupBy('statut')->map->count();
+
+        $pdf = Pdf::loadView('pdf.absences', [
+            'demandes' => $demandes,
+            'total' => $demandes->count(),
+            'nbAttente' => $counts[DemandeAbsence::STATUT_EN_ATTENTE] ?? 0,
+            'nbValidee' => $counts[DemandeAbsence::STATUT_VALIDEE] ?? 0,
+            'nbRefusee' => $counts[DemandeAbsence::STATUT_REFUSEE] ?? 0,
+            'statut' => $request->input('statut'),
+            'dateDebut' => $request->input('date_debut'),
+            'dateFin' => $request->input('date_fin'),
+        ])->setPaper('a4', 'landscape');
+
+        $filename = 'absences-'.now()->format('Y-m-d').'.pdf';
+
+        return $pdf->download($filename);
     }
 
     /**

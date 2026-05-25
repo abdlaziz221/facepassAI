@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Admin\GestionnaireController;
 use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\CalendrierAbsenceController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\DemandeAbsenceController;
 use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\ExportTestController;
@@ -47,6 +49,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.markRead');
     Route::get('/notifications/summary', [NotificationController::class, 'summary'])->name('notifications.summary');
+    // Sprint 7 — Server-Sent Events (badge temps réel)
+    Route::get('/notifications/stream', [NotificationController::class, 'stream'])->name('notifications.stream');
 });
 
 /*
@@ -108,12 +112,20 @@ require __DIR__.'/auth.php';
 // Route::post('/pointages', [PointageController::class, 'store'])->name('pointages.store');
 // Sprint 3 — Pointage biométrique (kiosque public)
 Route::get('/pointer', [PointageController::class, 'create'])->name('pointages.create');
+// Sprint 7 — Pointage par QR code (kiosque public)
+Route::get('/pointer/qr', [PointageController::class, 'qrCreate'])->name('pointages.qr.create');
+Route::post('/pointages/qr', [PointageController::class, 'qrStore'])
+    ->middleware('throttle:kiosque-pointage-strict')
+    ->name('pointages.qr.store');
 // Sprint 4 US-036 — Pointage manuel (gestionnaire / admin)
 Route::middleware(['auth', 'role:gestionnaire|administrateur'])->group(function () {
     Route::get('/pointages/manuel', [PointageController::class, 'manualCreate'])->name('pointages.manual.create');
     Route::post('/pointages/manuel', [PointageController::class, 'manualStore'])->name('pointages.manual.store');
 });
-Route::post('/pointages', [PointageController::class, 'store'])->name('pointages.store');
+// Rate limiting : 30 req/min + 200 req/h par IP (protection kiosque public)
+Route::post('/pointages', [PointageController::class, 'store'])
+    ->middleware('throttle:kiosque-pointage-strict')
+    ->name('pointages.store');
 
 // Sprint 4 Horaires US-050 — Demandes d'absence (employé)
 Route::middleware(['auth', 'role:employe'])->group(function () {
@@ -139,6 +151,9 @@ Route::middleware(['auth', 'can:absences.validate'])->group(function () {
     Route::post('/demandes-absence/{demande}/refuser', [DemandeAbsenceController::class, 'refuser'])
         ->name('demandes-absence.refuser')
         ->whereNumber('demande');
+    // Export PDF rapport absences (gestionnaire / admin)
+    Route::get('/demandes-absence/export/pdf', [DemandeAbsenceController::class, 'exportPdf'])
+        ->name('demandes-absence.export.pdf');
 });
 
 // Sprint 4 carte 12 (US-054) — Historique des demandes pour l'employé
@@ -208,4 +223,33 @@ Route::middleware(['auth', 'can:logs.view'])
 Route::middleware(['auth', 'can:pointages.view-own'])->group(function () {
     Route::get('/mes-pointages', [PointageController::class, 'mesPointages'])
         ->name('mes-pointages.index');
+    // Sprint 7 — QR code personnel
+    Route::get('/mon-qr', [PointageController::class, 'monQr'])
+        ->name('pointages.mon-qr');
+});
+
+// Sprint 7 — 2FA (admin + gestionnaire)
+// Page de vérification après login (accessible sans être 2FA-vérifié)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/two-factor/verify', [TwoFactorController::class, 'showVerify'])
+        ->name('two-factor.verify.show');
+    Route::post('/two-factor/verify', [TwoFactorController::class, 'verify'])
+        ->name('two-factor.verify');
+});
+// Setup & désactivation (nécessite 2FA vérifié si actif)
+Route::middleware(['auth', '2fa'])->group(function () {
+    Route::get('/two-factor/setup', [TwoFactorController::class, 'setup'])
+        ->name('two-factor.setup');
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])
+        ->name('two-factor.confirm');
+    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
+        ->name('two-factor.disable');
+});
+
+// Sprint 7 — Calendrier des absences (gestionnaire / admin)
+Route::middleware(['auth', 'can:absences.view-all'])->group(function () {
+    Route::get('/calendrier-absences', [CalendrierAbsenceController::class, 'index'])
+        ->name('calendrier-absences.index');
+    Route::get('/calendrier-absences/events', [CalendrierAbsenceController::class, 'events'])
+        ->name('calendrier-absences.events');
 });

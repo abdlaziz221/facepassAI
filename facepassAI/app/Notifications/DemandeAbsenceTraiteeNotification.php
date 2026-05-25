@@ -3,7 +3,9 @@
 namespace App\Notifications;
 
 use App\Models\DemandeAbsence;
+use App\Notifications\Channels\SmsChannel;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -12,8 +14,9 @@ use Illuminate\Notifications\Notification;
  * est validée ou refusée par le gestionnaire (Sprint 4 carte 11, US-053).
  *
  * Canaux : database (cloche dans l'app) + mail.
+ * ShouldQueue : l'email part via le worker, sans bloquer la requête HTTP.
  */
-class DemandeAbsenceTraiteeNotification extends Notification
+class DemandeAbsenceTraiteeNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -21,7 +24,27 @@ class DemandeAbsenceTraiteeNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        // SMS ajouté si AT_API_KEY configuré et numéro présent
+        $channels = ['database', 'mail'];
+        if (config('services.africastalking.api_key') && ! empty($notifiable->phone ?? $notifiable->telephone ?? null)) {
+            $channels[] = SmsChannel::class;
+        }
+
+        return $channels;
+    }
+
+    /**
+     * Message SMS court (160 chars max).
+     */
+    public function toSms(object $notifiable): string
+    {
+        $estValidee = $this->demande->statut === DemandeAbsence::STATUT_VALIDEE;
+        $debut = $this->demande->date_debut->format('d/m');
+        $fin   = $this->demande->date_fin->format('d/m/Y');
+        $emoji = $estValidee ? '✅' : '❌';
+        $statut = $estValidee ? 'acceptée' : 'refusée';
+
+        return "{$emoji} FacePass AI : Votre absence du {$debut} au {$fin} a été {$statut}.";
     }
 
     public function toMail(object $notifiable): MailMessage
