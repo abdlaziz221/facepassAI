@@ -7,6 +7,7 @@ use App\Models\JoursTravail;
 use App\Models\Pointage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -43,6 +44,11 @@ class HoraireConfigController extends Controller
             'heure_fin_pause' => $validated['heure_fin_pause'],
             'heure_depart' => $validated['heure_depart'],
         ]);
+
+        // Invalider les caches dépendants des horaires
+        Cache::forget('dashboard.kpi');
+        Cache::forget('dashboard.charts');
+        Cache::forget('dashboard.alertes');
 
         Log::info('Configuration des horaires mise à jour', [
             'admin_id' => $request->user()->id,

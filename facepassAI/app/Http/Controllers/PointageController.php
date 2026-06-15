@@ -326,6 +326,17 @@ class PointageController extends Controller
             ], 422);
         }
 
+        // Vérifier que le type soumis correspond au prochain pointage attendu
+        if (! $resolver->isValidNext($profile, $validated['type'])) {
+            $expected = $resolver->nextExpectedType($profile);
+            return response()->json([
+                'success' => false,
+                'message' => 'Type de pointage incorrect. Le prochain pointage attendu pour '
+                    .($profile->user->name ?? 'cet employé')
+                    ." est : {$expected}.",
+            ], 422);
+        }
+
         $pointage = Pointage::create([
             'employe_id' => $profile->id,
             'type'       => $validated['type'],
@@ -446,17 +457,24 @@ class PointageController extends Controller
     }
 
     /**
+     * Trouve l'employé dont l'embedding stocké est le plus proche.
+     *
+     * Optimisation critique : la distance euclidienne est calculée localement
+     * (O(128) opérations en PHP) pour tous les candidats, puis le service
+     * face-service n'est appelé QU'UNE SEULE FOIS pour valider le meilleur
+     * candidat. Cela réduit de N appels HTTP à 1 appel HTTP.
+     *
      * @return array{profile: EmployeProfile, distance: float, confidence: float}|null
      */
     protected function findBestMatch(FaceRecognitionService $faceService, array $embedding): ?array
     {
-        $bestMatch = null;
-        $bestDistance = PHP_FLOAT_MAX;
-
         $candidates = EmployeProfile::query()
             ->whereNotNull('encodage_facial')
             ->with('user')
             ->get();
+
+        $bestDistance = PHP_FLOAT_MAX;
+        $bestProfile  = null;
 
         foreach ($candidates as $profile) {
             $reference = $profile->encodage_facial;
@@ -464,22 +482,47 @@ class PointageController extends Controller
                 continue;
             }
 
-            $result = $faceService->match($embedding, $reference);
-            if (! $result || ! ($result['match'] ?? false)) {
-                continue;
-            }
-
-            if ($result['distance'] < $bestDistance) {
-                $bestDistance = $result['distance'];
-                $bestMatch = [
-                    'profile' => $profile,
-                    'distance' => $result['distance'],
-                    'confidence' => $result['confidence'],
-                ];
+            $dist = $this->euclideanDistance($embedding, $reference);
+            if ($dist < $bestDistance) {
+                $bestDistance = $dist;
+                $bestProfile  = $profile;
             }
         }
 
-        return $bestMatch;
+        if (! $bestProfile) {
+            return null;
+        }
+
+        // Un seul appel HTTP pour valider le seuil et obtenir confidence
+        $result = $faceService->match($embedding, $bestProfile->encodage_facial);
+        if (! $result || ! ($result['match'] ?? false)) {
+            return null;
+        }
+
+        return [
+            'profile'    => $bestProfile,
+            'distance'   => $result['distance'],
+            'confidence' => $result['confidence'],
+        ];
+    }
+
+    /**
+     * Distance euclidienne entre deux vecteurs 128D.
+     * Rapide en PHP pur — évite N appels HTTP réseau.
+     *
+     * @param  array<int, float>  $a
+     * @param  array<int, float>  $b
+     */
+    private function euclideanDistance(array $a, array $b): float
+    {
+        $sum = 0.0;
+        $len = count($a);
+        for ($i = 0; $i < $len; $i++) {
+            $diff = $a[$i] - ($b[$i] ?? 0.0);
+            $sum += $diff * $diff;
+        }
+
+        return sqrt($sum);
     }
 
     // ─── Sprint 7 — Pointage par QR code ──────────────────────────────────────

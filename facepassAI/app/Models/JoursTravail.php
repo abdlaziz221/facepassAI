@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -53,21 +54,33 @@ class JoursTravail extends Model
 
     /**
      * Retourne la configuration actuelle (singleton, créée si elle n'existe pas).
+     * Mise en cache 10 minutes pour éviter une requête DB sur chaque appel de service.
+     * Le cache est invalidé automatiquement après une mise à jour des horaires.
      *
      * Defaults conformes au cahier des charges : lundi-vendredi, 8h-17h.
      */
     public static function current(): self
     {
-        return static::firstOrCreate(
-            ['id' => 1],
-            [
-                'jours_ouvrables' => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
-                'heure_arrivee' => '08:00',
-                'heure_debut_pause' => '12:00',
-                'heure_fin_pause' => '13:00',
-                'heure_depart' => '17:00',
-            ]
-        );
+        return Cache::remember('jours_travail.current', 600, function () {
+            return static::firstOrCreate(
+                ['id' => 1],
+                [
+                    'jours_ouvrables'   => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi'],
+                    'heure_arrivee'     => '08:00',
+                    'heure_debut_pause' => '12:00',
+                    'heure_fin_pause'   => '13:00',
+                    'heure_depart'      => '17:00',
+                ]
+            );
+        });
+    }
+
+    /** Invalide le cache après une modification des horaires. */
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            Cache::forget('jours_travail.current');
+        });
     }
 
     /**

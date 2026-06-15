@@ -142,6 +142,7 @@
                 </svg>
             </button>
             <div x-show="open"
+                 x-cloak
                  @click.outside="open = false"
                  x-transition
                  style="position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px;
@@ -149,8 +150,7 @@
                         border: 1px solid rgba(255,255,255,0.08);
                         border-radius: 12px; padding: 6px;
                         backdrop-filter: blur(20px); z-index: 50;
-                        box-shadow: 0 12px 40px rgba(0,0,0,0.5);"
-                 style="display: none;">
+                        box-shadow: 0 12px 40px rgba(0,0,0,0.5);">
                 <a href="{{ route('profile.edit') }}"
                    style="display: block; padding: 10px 14px; border-radius: 8px;
                           color: #e5e7eb; text-decoration: none; font-size: 14px;"

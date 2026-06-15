@@ -1,3 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Masque les éléments Alpine.js avant leur initialisation (x-cloak) */
+[x-cloak] { display: none !important; }

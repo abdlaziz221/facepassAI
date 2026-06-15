@@ -42,11 +42,12 @@ class FichePaieNotification extends Notification implements ShouldQueue
 
         // Génération PDF en mémoire
         $pdf = Pdf::loadView('pdf.salaire', [
-            'profile' => $this->profile,
-            'mois'    => $this->mois,
-            'salaire' => $salaire,
-            'year'    => $salaire['year'],
-            'month'   => $salaire['month'],
+            'profile'    => $this->profile,
+            'mois'       => $this->mois,
+            'salaire'    => $salaire,
+            'year'       => $salaire['year'],
+            'month'      => $salaire['month'],
+            'manquantes' => PayrollService::donneesManquantes($this->profile),
         ]);
 
         return (new MailMessage)
