@@ -6,6 +6,7 @@ use Database\Factories\EmployeProfileFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -22,9 +23,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class EmployeProfile extends Model
 {
     /** @use HasFactory<EmployeProfileFactory> */
-    use HasFactory;
-
-    use LogsActivity;
+    use HasFactory, SoftDeletes, LogsActivity;
 
     protected $table = 'employes';
 

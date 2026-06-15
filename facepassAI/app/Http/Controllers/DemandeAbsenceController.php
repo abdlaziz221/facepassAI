@@ -9,7 +9,9 @@ use App\Models\EmployeProfile;
 use App\Models\User;
 use App\Notifications\DemandeAbsenceTraiteeNotification;
 use App\Notifications\NouvelleDemandeAbsenceNotification;
+use App\Services\PayrollService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -69,8 +71,10 @@ class DemandeAbsenceController extends Controller
             'commentaire_gestionnaire' => null,
         ]);
 
-        // Sprint 4 carte 9 — Notifier tous les gestionnaires
-        $gestionnaires = User::where('role', Role::Gestionnaire->value)->get();
+        // Sprint 4 carte 9 — Notifier tous les gestionnaires actifs
+        $gestionnaires = User::where('role', Role::Gestionnaire->value)
+            ->where('est_actif', true)
+            ->get();
         if ($gestionnaires->isNotEmpty()) {
             Notification::send($gestionnaires, new NouvelleDemandeAbsenceNotification($demande));
         }
@@ -214,19 +218,19 @@ class DemandeAbsenceController extends Controller
         }
 
         $validated = $request->validate([
-            'commentaire' => ['nullable', 'string', 'max:500'],
+            'commentaire_valider' => ['nullable', 'string', 'max:500'],
         ]);
 
         $demande->update([
             'statut' => DemandeAbsence::STATUT_VALIDEE,
             'gestionnaire_id' => $request->user()->id,
-            'commentaire_gestionnaire' => $validated['commentaire'] ?? null,
+            'commentaire_gestionnaire' => $validated['commentaire_valider'] ?? null,
         ]);
         $demande->load(['employe.user', 'gestionnaire']);
 
-        // Déduire les jours du solde de congés de l'employé
+        // Déduire les jours ouvrables du solde de congés de l'employé
         if ($demande->employe) {
-            $jours = $demande->date_debut->diffInDays($demande->date_fin) + 1;
+            $jours = $this->compterJoursOuvrables($demande->date_debut, $demande->date_fin);
             $demande->employe->increment('conges_pris', $jours);
         }
 
@@ -302,6 +306,44 @@ class DemandeAbsenceController extends Controller
         return $pdf->download($filename);
     }
 
+    // ========================================================================
+    // Helpers privés
+    // ========================================================================
+
+    /**
+     * Compte le nombre de jours ouvrables entre deux dates (bornes incluses),
+     * en excluant les jours fériés configurés.
+     * Utilise PayrollService pour respecter la même logique que le calcul de paie.
+     */
+    private function compterJoursOuvrables(Carbon|\DateTimeInterface $debut, Carbon|\DateTimeInterface $fin): int
+    {
+        $payroll = PayrollService::fromCurrent();
+        $debut   = $debut instanceof Carbon ? $debut : Carbon::parse($debut);
+        $fin     = $fin   instanceof Carbon ? $fin   : Carbon::parse($fin);
+
+        $total = 0;
+        $current = $debut->copy()->startOfDay();
+        $endDay  = $fin->copy()->startOfDay();
+
+        while ($current->lessThanOrEqualTo($endDay)) {
+            // Vérifier si ce jour est ouvrable dans le mois courant
+            $joursOuvrablesMois = $payroll->joursOuvrablesDuMois(
+                $current->year,
+                $current->month
+            );
+            $key = $current->format('Y-m-d');
+            foreach ($joursOuvrablesMois as $jour) {
+                if ($jour->format('Y-m-d') === $key) {
+                    $total++;
+                    break;
+                }
+            }
+            $current->addDay();
+        }
+
+        return $total;
+    }
+
     /**
      * Refus d'une demande (commentaire obligatoire pour justifier).
      */
@@ -313,17 +355,17 @@ class DemandeAbsenceController extends Controller
         }
 
         $validated = $request->validate([
-            'commentaire' => ['required', 'string', 'min:5', 'max:500'],
+            'commentaire_refus' => ['required', 'string', 'min:5', 'max:500'],
         ], [
-            'commentaire.required' => 'Vous devez justifier le refus.',
-            'commentaire.min' => 'La justification doit faire au moins 5 caractères.',
-            'commentaire.max' => 'La justification ne doit pas dépasser 500 caractères.',
+            'commentaire_refus.required' => 'Vous devez justifier le refus.',
+            'commentaire_refus.min' => 'La justification doit faire au moins 5 caractères.',
+            'commentaire_refus.max' => 'La justification ne doit pas dépasser 500 caractères.',
         ]);
 
         $demande->update([
             'statut' => DemandeAbsence::STATUT_REFUSEE,
             'gestionnaire_id' => $request->user()->id,
-            'commentaire_gestionnaire' => $validated['commentaire'],
+            'commentaire_gestionnaire' => $validated['commentaire_refus'],
         ]);
         $demande->load(['employe.user', 'gestionnaire']);
 
@@ -337,7 +379,7 @@ class DemandeAbsenceController extends Controller
             'demande_id' => $demande->id,
             'gestionnaire_id' => $request->user()->id,
             'employe_id' => $demande->employe_id,
-            'motif_refus' => $validated['commentaire'],
+            'motif_refus' => $validated['commentaire_refus'],
             'employe_notifie' => (bool) $employeUser,
         ]);
 

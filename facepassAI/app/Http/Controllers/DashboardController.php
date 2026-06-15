@@ -8,9 +8,11 @@ use App\Models\EmployeProfile;
 use App\Models\Pointage;
 use App\Models\User;
 use App\Services\DashboardKpiService;
+use App\Services\PayrollService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Aiguille l'utilisateur vers son dashboard selon son rôle (Sprint 1, US-016).
@@ -28,23 +30,27 @@ class DashboardController extends Controller
         $user = Auth::user();
         $role = $user->role;
 
-        // KPIs globaux (composition des comptes)
+        // KPIs globaux (composition des comptes) — 1 requête groupBy au lieu de 5
+        $roleCount = User::selectRaw('role, COUNT(*) as n')
+            ->groupBy('role')
+            ->pluck('n', 'role');
+
         $stats = [
-            'total_users' => User::count(),
-            'admins' => User::where('role', Role::Administrateur)->count(),
-            'gestionnaires' => User::where('role', Role::Gestionnaire)->count(),
-            'consultants' => User::where('role', Role::Consultant)->count(),
-            'employes' => User::where('role', Role::Employe)->count(),
+            'total_users'   => $roleCount->sum(),
+            'admins'        => (int) ($roleCount[Role::Administrateur->value] ?? 0),
+            'gestionnaires' => (int) ($roleCount[Role::Gestionnaire->value]  ?? 0),
+            'consultants'   => (int) ($roleCount[Role::Consultant->value]    ?? 0),
+            'employes'      => (int) ($roleCount[Role::Employe->value]       ?? 0),
         ];
 
-        // Sprint 6 cartes 10/11/12 — KPI métier + charts + alertes
+        // Sprint 6 cartes 10/11/12 — KPI métier + charts + alertes (cache 5 min)
         $kpiService = DashboardKpiService::fromCurrent();
-        $kpi = $kpiService->kpiCards();
-        $charts = [
-            'presences30' => $kpiService->presencesParJour(30),
-            'statutsAbsences' => $kpiService->repartitionStatutsAbsences(),
-        ];
-        $alertes = $kpiService->alertes();
+        $kpi     = Cache::remember('dashboard.kpi',     300, fn () => $kpiService->kpiCards());
+        $charts  = Cache::remember('dashboard.charts',  300, fn () => [
+            'presences30'    => $kpiService->presencesParJour(30),
+            'statutsAbsences'=> $kpiService->repartitionStatutsAbsences(),
+        ]);
+        $alertes = Cache::remember('dashboard.alertes', 60,  fn () => $kpiService->alertes());
 
         // KPI personnels pour l'employé connecté
         $employeKpi = null;
@@ -126,8 +132,9 @@ class DashboardController extends Controller
             ->selectRaw('COUNT(DISTINCT DATE(created_at)) as n')
             ->value('n');
 
-        // Heures estimées = jours pointés × 8h (heures théoriques par jour)
-        $heuresMois = (int) $joursPointesMois * 8;
+        // Heures estimées = jours pointés × heures théoriques configurées
+        $heuresParJour = (int) round(PayrollService::fromCurrent()->heuresParJourTheoriques());
+        $heuresMois    = (int) $joursPointesMois * $heuresParJour;
 
         // --- Absences validées cette année
         $absencesValidees = DemandeAbsence::where('employe_id', $profile->id)

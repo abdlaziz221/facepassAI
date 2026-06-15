@@ -1,7 +1,10 @@
 @auth
 @php
-    $unreadCount   = auth()->user()->unreadNotifications()->count();
-    $initNotifs    = auth()->user()->notifications()->limit(5)->get()->map(fn ($n) => [
+    // 1 seule requête DB au lieu de 2 : on charge les 5 dernières notifs
+    // puis on compte les non-lues depuis la même collection.
+    $initNotifsRaw = auth()->user()->notifications()->limit(5)->get();
+    $unreadCount   = (int) $initNotifsRaw->whereNull('read_at')->count();
+    $initNotifs    = $initNotifsRaw->map(fn ($n) => [
         'id'      => $n->id,
         'message' => $n->data['message'] ?? 'Notification',
         'read_at' => $n->read_at ? $n->read_at->toISOString() : null,

@@ -58,7 +58,7 @@ class AbsentsDuJourNotification extends Notification implements ShouldQueue
                 'nom' => $p->user->name,
                 'matricule' => $p->matricule,
             ])->values()->toArray(),
-            'titre' => "{$this->absents->count()} employé(s) absent(s) le {$this->date->format('d/m/Y')}",
+            'message' => "{$this->absents->count()} employé(s) absent(s) le {$this->date->format('d/m/Y')}",
             'url' => route('pointages.historique'),
         ];
     }

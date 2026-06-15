@@ -49,7 +49,7 @@ class CalendrierAbsenceController extends Controller
                 'title' => $nom,
                 // FullCalendar end est exclusif → +1 jour
                 'start' => $d->date_debut->toDateString(),
-                'end'   => $d->date_fin->addDay()->toDateString(),
+                'end'   => $d->date_fin->copy()->addDay()->toDateString(),
                 'color' => '#3b82f6',
                 'extendedProps' => [
                     'motif'  => $d->motif,

@@ -113,8 +113,9 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
                         gap: 16px;">
 
-                {{-- Valider --}}
+                {{-- VALIDER : commentaire_valider (nom distinct pour éviter la confusion avec old()) --}}
                 <form method="POST" action="{{ route('demandes-absence.valider', $demande) }}"
+                      onsubmit="return confirm('Confirmer la VALIDATION de la demande de {{ addslashes($demande->employe->user->name ?? '') }} ?')"
                       style="background: rgba(16,185,129,0.06);
                              border: 1px solid rgba(16,185,129,0.25);
                              border-radius: 12px; padding: 20px;">
@@ -125,14 +126,13 @@
                     <label style="display: block; font-size: 13px; color: #9ca3af; margin-bottom: 6px;">
                         Commentaire (optionnel, 500 max)
                     </label>
-                    <textarea name="commentaire" rows="3" maxlength="500"
+                    <textarea name="commentaire_valider" rows="3" maxlength="500"
                               placeholder="Ex : congés validés, bon repos !"
                               style="width: 100%; padding: 10px 12px; background: rgba(0,0,0,0.4);
                                      border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
                                      color: white; font-size: 14px; resize: vertical; font-family: inherit;
-                                     margin-bottom: 12px;">{{ old('commentaire') }}</textarea>
+                                     margin-bottom: 12px;">{{ old('commentaire_valider') }}</textarea>
                     <button type="submit"
-                            onclick="return confirm('Confirmer la validation de cette demande ?')"
                             style="width: 100%; padding: 10px 16px;
                                    background: linear-gradient(135deg, #10b981, #059669);
                                    border: none; border-radius: 8px; color: white; font-size: 14px;
@@ -141,8 +141,9 @@
                     </button>
                 </form>
 
-                {{-- Refuser --}}
+                {{-- REFUSER : commentaire_refus (nom distinct — évite que old() repopule la mauvaise textarea) --}}
                 <form method="POST" action="{{ route('demandes-absence.refuser', $demande) }}"
+                      onsubmit="return confirm('Confirmer le REFUS de la demande de {{ addslashes($demande->employe->user->name ?? '') }} ?')"
                       style="background: rgba(239,68,68,0.06);
                              border: 1px solid rgba(239,68,68,0.25);
                              border-radius: 12px; padding: 20px;">
@@ -156,15 +157,14 @@
                         </label>
                         <span id="refus-counter" style="font-size:11px; color:#6b7280;">0 / 500</span>
                     </div>
-                    <textarea name="commentaire" id="refus-motif" rows="3" required minlength="5" maxlength="500"
+                    <textarea name="commentaire_refus" id="refus-motif" rows="3" required minlength="5" maxlength="500"
                               oninput="document.getElementById('refus-counter').textContent = this.value.length + ' / 500'"
                               placeholder="Ex : période non disponible, trop d'absences..."
                               style="width: 100%; padding: 10px 12px; background: rgba(0,0,0,0.4);
                                      border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
                                      color: white; font-size: 14px; resize: vertical; font-family: inherit;
-                                     margin-bottom: 12px;">{{ old('commentaire') }}</textarea>
+                                     margin-bottom: 12px;">{{ old('commentaire_refus') }}</textarea>
                     <button type="submit"
-                            onclick="return confirm('Confirmer le refus de cette demande ?')"
                             style="width: 100%; padding: 10px 16px;
                                    background: linear-gradient(135deg, #ef4444, #f97316);
                                    border: none; border-radius: 8px; color: white; font-size: 14px;

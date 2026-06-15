@@ -84,6 +84,9 @@ class DemandeAbsenceTraiteeNotification extends Notification implements ShouldQu
     public function toDatabase(object $notifiable): array
     {
         $estValidee = $this->demande->statut === DemandeAbsence::STATUT_VALIDEE;
+        $texte = $estValidee
+            ? "Votre demande d'absence a été acceptée"
+            : "Votre demande d'absence a été refusée";
 
         return [
             'type' => 'demande_traitee',
@@ -94,9 +97,7 @@ class DemandeAbsenceTraiteeNotification extends Notification implements ShouldQu
             'gestionnaire_id' => $this->demande->gestionnaire_id,
             'gestionnaire_name' => $this->demande->gestionnaire?->name,
             'commentaire' => $this->demande->commentaire_gestionnaire,
-            'titre' => $estValidee
-                ? "Votre demande d'absence a été acceptée"
-                : "Votre demande d'absence a été refusée",
+            'message' => $texte,
             'url' => route('dashboard'),
         ];
     }
